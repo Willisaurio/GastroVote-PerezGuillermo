@@ -2,10 +2,15 @@ package com.gute.gastrovote;
 
 import android.net.Uri;
 
+import androidx.annotation.NonNull;
+
 import java.io.Serializable;
+import java.util.HashMap;
+import java.util.Map;
 
 @SuppressWarnings("unused")
 public class Bar implements Serializable {
+    private int id;
     private String barName;
     private String tapaName;
     private String tapaDesc;
@@ -20,8 +25,9 @@ public class Bar implements Serializable {
 
 
 
-    //Constructors
-    public Bar (String barName, String tapa, double precio){
+    //Constructors int id,
+    public Bar (int id, String barName, String tapa, double precio){
+        this.id = id;
         this.barName = barName;
         this.tapaName = tapa;
         this.tapaDesc = "";
@@ -30,7 +36,8 @@ public class Bar implements Serializable {
         this.fav = false;
         this.rating = 0.0f;
     }
-    public Bar (String barName, String tapa, double precio, float rating){
+    public Bar (int id, String barName, String tapa, double precio, float rating){
+        this.id = id;
         this.barName = barName;
         this.tapaName = tapa;
         this.tapaDesc = "";
@@ -39,7 +46,8 @@ public class Bar implements Serializable {
         this.fav = false;
         this.rating = rating;
     }
-    public Bar (String barName, String tapa, double precio, boolean fav, float rating){
+    public Bar (int id, String barName, String tapa, double precio, boolean fav, float rating){
+        this.id = id;
         this.barName = barName;
         this.tapaName = tapa;
         this.tapaDesc = "";
@@ -48,7 +56,8 @@ public class Bar implements Serializable {
         this.fav = fav;
         this.rating = rating;
     }
-    public Bar (String barName, String tapa, String desc, double precio){
+    public Bar (int id, String barName, String tapa, String desc, double precio){
+        this.id = id;
         this.barName = barName;
         this.tapaName = tapa;
         this.precio = precio;
@@ -57,7 +66,8 @@ public class Bar implements Serializable {
         this.fav = false;
         this.rating = 0.0f;
     }
-    public Bar (String barName, String tapa, String desc, double precio, float rating){
+    public Bar (int id, String barName, String tapa, String desc, double precio, float rating){
+        this.id = id;
         this.barName = barName;
         this.tapaName = tapa;
         this.precio = precio;
@@ -66,7 +76,8 @@ public class Bar implements Serializable {
         this.fav = false;
         this.rating = rating;
     }
-    public Bar (String barName, String tapa, String desc, double precio, boolean fav, float rating){
+    public Bar (int id, String barName, String tapa, String desc, double precio, boolean fav, float rating){
+        this.id = id;
         this.barName = barName;
         this.tapaName = tapa;
         this.tapaDesc = desc;
@@ -75,7 +86,8 @@ public class Bar implements Serializable {
         this.fav = fav;
         this.rating = rating;
     }
-    public Bar (String barName, String tapa, String desc, double precio, boolean done, boolean fav, float rating, String telf, Uri web, Uri geo){
+    public Bar (int id, String barName, String tapa, String desc, double precio, boolean done, boolean fav, float rating, String telf, Uri web, Uri geo){
+        this.id = id;
         this.barName = barName;
         this.tapaName = tapa;
         this.tapaDesc = desc;
@@ -162,5 +174,24 @@ public class Bar implements Serializable {
     }
     public void setGeo(Uri geo) {
         this.geo = geo;
+    }
+
+
+    /**
+     * Generates a default bar list with 8 bars
+     * @return bars the default bars hashmap
+     */
+    @NonNull
+    public static HashMap<Integer, Bar> getDefaultBars(){
+        HashMap<Integer, Bar> bars = new HashMap<>();
+        bars.put(1, new Bar(1,"Bar Paco", "Tortilla de patatas", "Un clásico de la cocina española", 3.25, true, 5f));
+        bars.put(2, new Bar(2,"Bar Stop", "Pulpo", "Una única rodaja de pulpo", 4.50, 2.5f));
+        bars.put(3, new Bar(3,"3 Espadas", "Calamares a la romana", "Calamares con un rebozado crujiente", 6.40, 4f));
+        bars.put(4, new Bar(4,"Bar Cobatillas", "Rollito de salmón", "Rollitos de salmón con queso fresco y aguacate", 4.50, 4.5f));
+        bars.put(5, new Bar(5,"Bar El Guapo", "Croquetas de jamón", "croquetas rellenas de tacos de jamón serrano", 2.80, true, 3.5f));
+        bars.put(6, new Bar(6,"Rosarito", "Alcachofas con jamón", "inaudito", 6.00, 3f));
+        bars.put(7, new Bar(7,"Bar Santomera", "Jamón serrano y parmesano", "tacos o cortes de jamón con queso parmesano rallado", 8.15));
+        bars.put(8, new Bar(8,"Bar Alquerías", "Almejas a la plancha", "Una esquisitez digna de las playas", 9.50, 4.5f));
+        return bars;
     }
 }

@@ -6,10 +6,10 @@ import android.view.View;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.window.OnBackInvokedDispatcher;
 
 import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
+import androidx.activity.result.ActivityResultLauncher;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
@@ -22,7 +22,12 @@ import java.util.HashMap;
 
 public class BarListActivity extends AppCompatActivity {
 
+    private ActivityResultLauncher<Intent> launcher;
+
     private int barNumber;
+    private HashMap<Integer, Bar> bars;
+    public final String STATE_MAP = "bar_map";
+
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -39,16 +44,7 @@ public class BarListActivity extends AppCompatActivity {
             //noinspection deprecation,unchecked
             bars = (HashMap<Integer, Bar>) savedInstanceState.getSerializable(STATE_MAP);
         } else {
-            bars = new HashMap<>();
-            bars.put(1, new Bar("Bar Paco", "Tortilla de patatas", "Un clásico de la cocina española", 3.25, true, 5f));
-            bars.put(2, new Bar("Bar Stop", "Pulpo", "Una única rodaja de pulpo", 4.50, 2.5f));
-            bars.put(3, new Bar("3 Espadas", "Calamares a la romana", "Calamares con un rebozado crujiente", 6.40, 4f));
-            bars.put(4, new Bar("Bar Cobatillas", "Rollito de salmón", "Rollitos de salmón con queso fresco y aguacate", 4.50, 4.5f));
-            bars.put(5, new Bar("Bar El Guapo", "Croquetas de jamón", "croquetas rellenas de tacos de jamón serrano", 2.80, true, 3.5f));
-            bars.put(6, new Bar("Rosarito", "Alcachofas con jamón", "inaudito", 6.00, 3f));
-            bars.put(7, new Bar("Bar Santomera", "Jamón serrano y parmesano", "tacos o cortes de jamón con queso parmesano rallado", 8.15));
-            bars.put(8, new Bar("Bar Alquerías", "Almejas a la plancha", "Una esquisitez digna de las playas", 9.50, 4.5f));
-
+            bars = Bar.getDefaultBars();
         }
         assert bars != null;
         barNumber = bars.size();
@@ -105,20 +101,31 @@ public class BarListActivity extends AppCompatActivity {
         outState.putSerializable(STATE_MAP, bars);
     }
 
-    private HashMap<Integer, Bar> bars;
-    public final String STATE_MAP = "bar_map";
-
+// --- --- GOTOs --- --- //
     public void gotoReview(Bar bar){
         // Get clicked bar and send it to BarInfoActivity
         Intent intent = new Intent(this, BarInfoActivity.class);
-        intent.putExtra("bar", bar);
+        intent.putExtra(Utils.BAR_KEY, bar);
+        intent.putExtra(Utils.PROGRESS_KEY, countBars());
         startActivity(intent);
     }
     public void goBack(){
         Intent infoCarrier = new Intent();
-        infoCarrier.putExtra("barNumber", barNumber);
+        int doneBars = countBars();
+        infoCarrier.putExtra(Utils.BAR_NUMBER_KEY, barNumber);
+        infoCarrier.putExtra(Utils.PROGRESS_KEY, doneBars);
         setResult(RESULT_OK, infoCarrier);
         finish();
 
+    }
+
+    private int countBars(){
+        int doneBars=0;
+        for (Bar bar : this.bars.values()) {
+            if (bar.isDone()) {
+                doneBars++;
+            }
+        }
+        return doneBars;
     }
 }

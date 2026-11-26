@@ -14,6 +14,7 @@
         <item name="android:colorBackground">@color/light_bg</item>
         <item name="toolbar_bg_color">@color/main_theme2</item>
         <item name="resumee_bg">@color/light_cyan</item>
+        <item name="toolbar_back_ic">@drawable/back_arrow_ic</item>
     </style>
 
     <style name="main_txt" parent="Base.Theme.GastroVote">

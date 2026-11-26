@@ -24,6 +24,10 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
+import androidx.activity.result.ActivityResult;
+import androidx.activity.result.ActivityResultCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
@@ -46,7 +50,14 @@ import java.util.Objects;
 
 public class MainActivity extends AppCompatActivity {
 
-    @SuppressWarnings({"unchecked", "deprecation"})
+
+
+    // --- --- ATRIBUTES --- --- //
+    private int progress;
+    private int totalBars;
+    private ConnectivityManager.NetworkCallback networkCallback;
+    private ActivityResultLauncher<Intent> launcher;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -58,9 +69,24 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
-        updateInternetConnectionStatus();
+        // --- --- declaration IntentLauncher --- --- //
+        this.progress = 0;
+        this.totalBars = 0;
+        launcher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(), new ActivityResultCallback<ActivityResult>() {
+                    @Override
+                    public void onActivityResult(ActivityResult resultado) {
+                        if( resultado.getResultCode() == RESULT_OK && resultado.getData() != null ){
+                            MainActivity.this.progress = resultado.getData().getIntExtra(Utils.PROGRESS_KEY, 0);
+                            MainActivity.this.totalBars = resultado.getData().getIntExtra(Utils.BAR_NUMBER_KEY, 0);
+                            PreferencesHandler.saveProgress(MainActivity.this, progress, totalBars);
+                            updateProgress();
+                        }
+                    }
+                }); // END LAUNCHER
 
-
+                updateInternetConnectionStatus();
+                updateProgress();
 
 
         // --- --- declaration of actionListeners --- --- //
@@ -104,9 +130,15 @@ public class MainActivity extends AppCompatActivity {
 
         // --- --- END declaration of actionListeners --- --- //
 
+        if (savedInstanceState != null) {
+            progress = savedInstanceState.getInt(Utils.PROGRESS_KEY);
+            totalBars = savedInstanceState.getInt(Utils.BAR_NUMBER_KEY);
+            updateProgress();
+        }
 
-
-
+        // Set the text of the greeting to Hello + username with placeholders
+        TextView tv = findViewById(R.id.tvTitulo);
+        tv.setText(getString(R.string.saludo, PreferencesHandler.getUsername(this)));
     } // END OF onCreate
 
 
@@ -128,12 +160,10 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
-        outState.putInt(PROGRESS_KEY, progress);
+        outState.putInt(Utils.PROGRESS_KEY, progress);
+        outState.putInt(Utils.BAR_NUMBER_KEY, totalBars);
     }
-    // --- --- ATRIBUTES --- --- //
-    private int progress;
-    public final String PROGRESS_KEY = "progress";
-    private ConnectivityManager.NetworkCallback networkCallback;
+
 
     // --- --- UTILS --- --- //
     //post production fix
@@ -153,21 +183,28 @@ public class MainActivity extends AppCompatActivity {
 
     // -- GOTOs menu actions -- //
     public void gotoSettings(){
-        // TODO intent to settings
-        this.sayShort("Settings not implemented");
-    }
-    private void gotoAbout() {
-        this.sayShort("About not implemented");
-    }
-    public void gotoList(View v){
-        Intent intent = new Intent(this, BarListActivity.class);
+        Intent intent = new Intent(this, SettingsActivity.class);
         startActivity(intent);
     }
+    private void gotoAbout() {
+        Intent intent = new Intent(this, AboutActivity.class);
+        startActivity(intent);
+    }
+    public void gotoList(View v){
+
+        Intent intent = new Intent(this, BarListActivity.class);
+        launcher.launch(intent);
+    }
     public void updateProgress(){
+        // update local variables
+        this.progress = PreferencesHandler.getProgress(this);
+        this.totalBars = PreferencesHandler.getTotalBars(this);
+        // update views
         ProgressBar p = findViewById(R.id.progressBar);
-        p.setProgress(0);
+        p.setMax(this.totalBars);
+        p.setProgress(this.progress);
         TextView tv = findViewById(R.id.tvProgress);
-        tv.setText(getString(R.string.progress_message,0, 0));
+        tv.setText(getString(R.string.progress_message,this.progress, this.totalBars));
     }
 
 
@@ -178,9 +215,6 @@ public class MainActivity extends AppCompatActivity {
     // NETWORK UTILITIES
     private void updateInternetConnectionStatus() {
 
-        // Set the text of the greeting to Hello + username with placeholders
-        TextView tv = findViewById(R.id.tvTitulo);
-        tv.setText(getString(R.string.saludo, PreferencesHandler.getUsername(this)));
         // check if there is connection to the internet and what type is it
         ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
         TextView tvConnInfo = findViewById(R.id.tvConnectionInfo);
