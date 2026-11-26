@@ -12,7 +12,7 @@
         android:layout_height="?attr/actionBarSize"
         android:background="?attr/toolbar_bg_color"
         app:title="@string/barInfo"
-        app:navigationIcon="@drawable/back_arrow_ic"/>
+        app:navigationIcon="?attr/toolbar_back_ic"/>
     <Space
         android:layout_width="match_parent"
         android:layout_height="20dp"/>

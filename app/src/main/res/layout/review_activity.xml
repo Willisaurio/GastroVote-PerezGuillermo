@@ -7,11 +7,12 @@
     android:layout_height="match_parent"
     android:orientation="vertical">
     <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
         android:background="?attr/toolbar_bg_color"
         app:title="@string/new_review"
-        app:navigationIcon="@drawable/back_arrow_ic"/>
+        app:navigationIcon="?attr/toolbar_back_ic"/>
 
 
 
@@ -262,9 +263,8 @@
             android:layout_gravity="center"
             android:layout_weight="7"
             android:layout_height="wrap_content"
-            android:id="@+id/btnCalcular"
-            android:text="@string/publish"
-            android:onClick="calcular"/>
+            android:id="@+id/btnPublish"
+            android:text="@string/publish"/>
 
     </LinearLayout>
 

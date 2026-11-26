@@ -1,5 +1,7 @@
 package com.gute.gastrovote;
 
+import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.CheckBox;
@@ -12,9 +14,11 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -27,7 +31,7 @@ import com.google.android.material.switchmaterial.SwitchMaterial;
 public class ReviewActivity extends AppCompatActivity {
 
 
-    private int barNumber = 1;
+    private int progress;
     private Bar bar;
 
 
@@ -45,16 +49,56 @@ public class ReviewActivity extends AppCompatActivity {
         });
 
 
+        // Set toolbar actionlistener
+        Toolbar toolbar = findViewById(R.id.toolbar);
+        setSupportActionBar(toolbar);
+        toolbar.setNavigationOnClickListener(v -> goBack());
+
+        // set callback handler
+        // register callback to go back to previous activity
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                goBack();
+            }
+        });
+
         Bundle datos = getIntent().getExtras();
         if (datos == null) {
             finish();
             return;
         }
-        barNumber = datos.getInt("barNumber");
-        //noinspection deprecation
-        this.bar = (Bar) datos.get("selectedBar");
-    }
+        // catch bar number for later notification
+        this.progress = datos.getInt(Utils.PROGRESS_KEY, 0);
 
+        // catch bar for data showing
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            this.bar = datos.getSerializable(Utils.BAR_KEY, Bar.class);
+        } else {
+            //noinspection deprecation
+            this.bar = (Bar) datos.getSerializable(Utils.BAR_KEY);
+        }
+
+        // set data to UI
+        if (this.bar == null) {
+            setResult(RESULT_CANCELED);
+            finish();
+        }
+        TextView tvTapaNameHeader = findViewById(R.id.tvTapaNameHeader), tvBarNameHeader = findViewById(R.id.tvBarNameHeader);
+        tvTapaNameHeader.setText(bar.getTapaName());
+
+        tvBarNameHeader.setText(bar.getBarName());
+
+
+        // ActionListeners
+        findViewById(R.id.clearBtn).setOnClickListener(v -> confirmClearingDialog());
+        findViewById(R.id.btnPublish).setOnClickListener(v -> calcular());
+        findViewById(R.id.swMeGusta).setOnClickListener(v -> updateLikeTextView());
+
+
+    } // END ON CREATE
+
+    // Inherited methods from MainActivity (v1)
     private void confirmClearingDialog() {
         // 1. Instantiate an AlertDialog.Builder with its constructor
         MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(this, R.style.custom_alert_dialog);
@@ -121,29 +165,14 @@ public class ReviewActivity extends AppCompatActivity {
         }
     }
 
-
-
-
-    public void checkStudentId(View V){
+    public void checkStudentId(View v){
         CheckBox c = findViewById(R.id.cbEstudiante);
         if(c.isChecked()){
-            Toast.makeText(this, R.string.carne, Toast.LENGTH_LONG).show();
+            Utils.sayLong(this, getString(R.string.student_id));
         }
     }
 
-
-
-//    public int countDoneBars(){
-//        int count = 0;
-//        for (Bar bar : bars.values()) {
-//            if (bar.isDone()) {
-//                count++;
-//            }
-//        }
-//        return count;
-//    }
-
-    public void calcular(View view){
+    public void calcular(){
         if (this.bar == null){
             Utils.sayShort(this, "#01DEBUG: NULL bar");
         }
@@ -245,14 +274,28 @@ public class ReviewActivity extends AppCompatActivity {
         }
 
         TextView resumen = findViewById(R.id.tvResumen);
-        resumen.setText(result);
+        resumen.setText(result); // TODO return result to BarInfoActivity
         if(ch.isChecked()){
             Toast.makeText(this, R.string.calculated, Toast.LENGTH_LONG).show();
         } else {
             Toast.makeText(this, R.string.not_discount, Toast.LENGTH_LONG).show();
         }
 
+
+        // check if bar was already done
+        if (!bar.isDone()){
+            this.progress++;
+        }
+
         // completar bar
         bar.setDone(true);
+    }
+
+    // new methods (v2)
+    public void goBack(){
+        Intent infoCarrier = new Intent();
+        infoCarrier.putExtra(Utils.PROGRESS_KEY, progress);
+        setResult(RESULT_OK, infoCarrier);
+        finish();
     }
 }

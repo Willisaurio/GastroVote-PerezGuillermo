@@ -48,7 +48,7 @@ public class BarInfoActivity extends AppCompatActivity {
         });
 
         // Capture Intent's bar and apply its values to UI displays
-        Bar bar = null;
+        this.bar = null;
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             bar = getIntent().getSerializableExtra("bar", Bar.class);
@@ -56,7 +56,8 @@ public class BarInfoActivity extends AppCompatActivity {
             //noinspection deprecation
             bar = (Bar) getIntent().getSerializableExtra("bar");
         }
-
+        this.progress = getIntent().getIntExtra(Utils.PROGRESS_KEY, 0);
+        // Apply bar values to UI displays
         if (bar != null) {
             TextView tvTitle = findViewById(R.id.tvTitle), tvSubtitle = findViewById(R.id.tvSubtitle), tvPrice = findViewById(R.id.tvPrice), tvBarAddress = findViewById(R.id.tvBarAddress), tvBarPhone = findViewById(R.id.tvBarPhone);
             ImageView ivFavorite = findViewById(R.id.ivFavorite), ivDone = findViewById(R.id.ivDone);
@@ -86,17 +87,21 @@ public class BarInfoActivity extends AppCompatActivity {
                 tvBarPhone.setText(bar.getTelf());
             }
         }
+
+        // declare launcher for review activity
         launcher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(),
                 new ActivityResultCallback<ActivityResult>() {
                     @Override
                     public void onActivityResult(ActivityResult resultado) {
 
-                        if (resultado.getResultCode() == RESULT_OK) {
-                            assert resultado.getData() != null;
-                            if (resultado.getData().getStringExtra("review") != null) {
+                        if (resultado.getResultCode() == RESULT_OK && resultado.getData() != null) {
+                            if (resultado.getData().getStringExtra(Utils.REVIEW_KEY) != null) {
                                 TextView tv = findViewById(R.id.tvResumen);
-                                tv.setText(resultado.getData().getStringExtra("review"));
+                                tv.setText(resultado.getData().getStringExtra(Utils.REVIEW_KEY));
+                            }
+                            if (resultado.getData().getBooleanExtra(Utils.MADE_REVIEW_KEY, false)) {
+                                bar.setDone(true);
                             }
                         }
                     }
@@ -104,18 +109,35 @@ public class BarInfoActivity extends AppCompatActivity {
 
 
         // Review Button ActionListener
+        findViewById(R.id.btReview).setOnClickListener(v -> gotoReview());
+
+        // TODO add actionlistener for explicit intents
+
+        // Review Button ActionListener
         findViewById(R.id.btReview).setOnClickListener(v -> {
             Intent intent = new Intent(this, ReviewActivity.class);
+
             launcher.launch(intent);
+            Utils.sayShort(this, "gone to review");
         });
 
 
     } // END ON CREATE
 
     private ActivityResultLauncher<Intent> launcher;
+    private Bar bar;
+    private int progress;
 
     // go back (from utils)
     public void goBack(){
         finish();
+    }
+
+    // Goto review
+    public void gotoReview(){
+        Intent intent = new Intent(this, ReviewActivity.class);
+        intent.putExtra(Utils.BAR_KEY, bar);
+        intent.putExtra(Utils.PROGRESS_KEY, progress);
+        launcher.launch(intent);
     }
 }

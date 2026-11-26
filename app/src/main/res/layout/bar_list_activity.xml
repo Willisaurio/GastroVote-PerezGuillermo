@@ -14,7 +14,7 @@
         android:layout_height="?attr/actionBarSize"
         android:background="?attr/toolbar_bg_color"
         app:title="Ruta"
-        app:navigationIcon="@drawable/back_arrow_ic"/>
+        app:navigationIcon="?attr/toolbar_back_ic"/>
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"

@@ -20,7 +20,7 @@
     <string name="bad_price">Introduce un precio válido</string>
     <string name="calculated">Precio calculado</string>
     <string name="not_discount">Descuento: no aplicado</string>
-    <string name="carne">Recuerda enseñar tu carné de estudiante</string>
+    <string name="student_id">Recuerda enseñar tu carné de estudiante</string>
     <string name="cleared">Formulario Limpio</string>
     <string name="res_tapa">"Tapa: "</string>
     <string name="res_bar">"Bar: "</string>
