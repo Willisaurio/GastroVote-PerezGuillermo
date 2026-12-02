@@ -73,7 +73,7 @@ public class BarListActivity extends AppCompatActivity {
                     ivDone.setVisibility(bar.isDone() ? View.VISIBLE : View.INVISIBLE);
                 }
                 // add an actionlistener to the whole card
-                cardView.setOnClickListener(v -> gotoReview(bar));
+                cardView.setOnClickListener(v -> gotoReview(bar.getId()));
                 linearLayoutBars.addView(cardView);
             }
         }
@@ -102,10 +102,10 @@ public class BarListActivity extends AppCompatActivity {
     }
 
 // --- --- GOTOs --- --- //
-    public void gotoReview(Bar bar){
+    public void gotoReview(int barId){
         // Get clicked bar and send it to BarInfoActivity
         Intent intent = new Intent(this, BarInfoActivity.class);
-        intent.putExtra(Utils.BAR_KEY, bar);
+        intent.putExtra(Utils.BAR_KEY, barId);
         intent.putExtra(Utils.PROGRESS_KEY, countBars());
         startActivity(intent);
     }

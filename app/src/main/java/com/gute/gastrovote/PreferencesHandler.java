@@ -3,6 +3,8 @@ package com.gute.gastrovote;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import java.util.HashMap;
+
 public class PreferencesHandler {
     private static final String PREF_NAME = "com.gute.Gastrovote.PREFS";
     private static final String PREF_USER_NAME = "username";
@@ -43,4 +45,5 @@ public class PreferencesHandler {
     public static int getTotalBars(Context context) {
         return getPrefs(context).getInt(BAR_NUMBER_VALUE, 0);
     }
+
 }

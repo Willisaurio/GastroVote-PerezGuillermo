@@ -26,6 +26,7 @@ import androidx.core.view.WindowInsetsCompat;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.switchmaterial.SwitchMaterial;
 
+import java.io.Serializable;
 
 
 public class ReviewActivity extends AppCompatActivity {
@@ -82,6 +83,7 @@ public class ReviewActivity extends AppCompatActivity {
         // set data to UI
         if (this.bar == null) {
             setResult(RESULT_CANCELED);
+            Utils.sayLong(this, "ERROR: NULL BAR");
             finish();
         }
         TextView tvTapaNameHeader = findViewById(R.id.tvTapaNameHeader), tvBarNameHeader = findViewById(R.id.tvBarNameHeader);
@@ -173,9 +175,6 @@ public class ReviewActivity extends AppCompatActivity {
     }
 
     public void calcular(){
-        if (this.bar == null){
-            Utils.sayShort(this, "#01DEBUG: NULL bar");
-        }
         RatingBar rb = findViewById(R.id.ratingBar); // calificacion
         if (rb.getRating() == 0) {Utils.sayLong(this, getResources().getString(R.string.not_rated_2));return;} // check if rating is greater than 0
         CheckBox ch = findViewById(R.id.cbEstudiante), cbVegan = findViewById(R.id.cbVegan), cbGlutenFree = findViewById(R.id.cbGlutenFree), cbSpicy = findViewById(R.id.cbSpicy); // checkBox estudiante
@@ -274,7 +273,7 @@ public class ReviewActivity extends AppCompatActivity {
         }
 
         TextView resumen = findViewById(R.id.tvResumen);
-        resumen.setText(result); // TODO return result to BarInfoActivity
+        resumen.setText(result);
         if(ch.isChecked()){
             Toast.makeText(this, R.string.calculated, Toast.LENGTH_LONG).show();
         } else {
@@ -289,12 +288,19 @@ public class ReviewActivity extends AppCompatActivity {
 
         // completar bar
         bar.setDone(true);
+        bar.setReview(result);
+
+        goBack(bar);
     }
 
     // new methods (v2)
     public void goBack(){
+        goBack(null);
+    }
+    public void goBack(Serializable bar){
         Intent infoCarrier = new Intent();
         infoCarrier.putExtra(Utils.PROGRESS_KEY, progress);
+        infoCarrier.putExtra(Utils.BAR_KEY, bar);
         setResult(RESULT_OK, infoCarrier);
         finish();
     }

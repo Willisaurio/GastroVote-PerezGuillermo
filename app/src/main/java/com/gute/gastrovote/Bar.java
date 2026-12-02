@@ -101,6 +101,14 @@ public class Bar implements Serializable {
     }
 
     // Getters y setters
+
+    public int getId() {
+        return id;
+    }
+    public void setId(int id) {
+        this.id = id;
+    }
+
     public String getBarName() {
         return barName;
     }
