@@ -9,7 +9,10 @@ import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
+import androidx.activity.result.ActivityResult;
+import androidx.activity.result.ActivityResultCallback;
 import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
@@ -43,15 +46,24 @@ public class BarListActivity extends AppCompatActivity {
             // Restore the HashMap from the bundle
             //noinspection deprecation,unchecked
             bars = (HashMap<Integer, Bar>) savedInstanceState.getSerializable(STATE_MAP);
+            if (bars != null) {
+                barNumber = bars.size();
+                inflateBarList();
+            }
         } else {
+            bars = new HashMap<>();
             Repo repo = new Repo(this);
-            // TODO Get bars from database
-            //bars = repo.getBars();
+            repo.getBars(barList -> {
+                bars.clear();
+                if (barList != null) {
+                    for (Bar b : barList) {
+                        bars.put(b.getId(), b);
+                    }
+                }
+                barNumber = bars.size();
+                inflateBarList();
+            });
         }
-        assert bars != null;
-        barNumber = bars.size();
-
-        inflateBarList();
 
         // handle navigation on back pressed or navigation icon pressed (toolbar)
         Toolbar toolbar = findViewById(R.id.toolbar);
@@ -65,6 +77,17 @@ public class BarListActivity extends AppCompatActivity {
                 goBack();
             }
         });
+
+        launcher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(), new ActivityResultCallback<ActivityResult>() {
+            @Override
+            public void onActivityResult(ActivityResult resultado) {
+                if (resultado.getResultCode() == RESULT_OK) {
+                    // TODO update/rebuild bar list
+                    inflateBarList();
+                }
+            }
+        }); // END LAUNCHER
 
 
     }// END ON CREATE
@@ -80,7 +103,8 @@ public class BarListActivity extends AppCompatActivity {
     public void inflateBarList(){
         // INFLATER
         LinearLayout linearLayoutBars = findViewById(R.id.linearLayoutBars);
-        if (linearLayoutBars != null) {
+        if (linearLayoutBars != null && bars != null) {
+            linearLayoutBars.removeAllViews();
             for (Bar bar : bars.values()) {
                 View cardView = getLayoutInflater().inflate(R.layout.bar_list_card, linearLayoutBars, false);
 
@@ -112,7 +136,7 @@ public class BarListActivity extends AppCompatActivity {
     public void gotoReview(int barId){
         // Get clicked bar and send it to BarInfoActivity
         Intent intent = new Intent(this, BarInfoActivity.class);
-        intent.putExtra(Utils.BAR_KEY, barId);
+        intent.putExtra(Utils.BAR_KEY, bars.get(barId));
         intent.putExtra(Utils.PROGRESS_KEY, countBars());
         startActivity(intent);
     }

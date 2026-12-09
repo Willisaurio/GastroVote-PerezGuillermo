@@ -79,4 +79,9 @@
     <string name="dev_name" translatable="false">Guillermo</string>
     <string name="progress_ntf_title">Route Progressed</string>
     <string name="progress_ntf_text">You have completed %1i bars!</string>
+    <string name="share_text">I\'m trying %1s from %2s on tapa\'s route with %3s</string>
+    <string name="not_available">Not available</string>
+    <string name="user">user</string>
+    <string name="user_field_form">"User: "</string>
+    <string name="bt_apply">APPLY</string><!-- %3 is app name -->
 </resources>

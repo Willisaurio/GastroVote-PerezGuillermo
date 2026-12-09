@@ -64,6 +64,7 @@ public class MainActivity extends AppCompatActivity {
                 repo.insertBar(entry.getValue());
                 this.totalBars++;
             }
+            PreferencesHandler.saveProgress(this, 0, this.totalBars);
             PreferencesHandler.generateDB(this);
         }
 
@@ -72,11 +73,14 @@ public class MainActivity extends AppCompatActivity {
                 new ActivityResultContracts.StartActivityForResult(), new ActivityResultCallback<ActivityResult>() {
                     @Override
                     public void onActivityResult(ActivityResult resultado) {
-                        if( resultado.getResultCode() == RESULT_OK && resultado.getData() != null ){
-                            MainActivity.this.progress = resultado.getData().getIntExtra(Utils.PROGRESS_KEY, 0);
-                            MainActivity.this.totalBars = resultado.getData().getIntExtra(Utils.BAR_NUMBER_KEY, 0);
-                            PreferencesHandler.saveProgress(MainActivity.this, progress, totalBars);
-                            updateProgress();
+                        if( resultado.getResultCode() == RESULT_OK) {
+                            if (resultado.getData() != null) {
+                                MainActivity.this.progress = resultado.getData().getIntExtra(Utils.PROGRESS_KEY, 0);
+                                MainActivity.this.totalBars = resultado.getData().getIntExtra(Utils.BAR_NUMBER_KEY, 0);
+                                PreferencesHandler.saveProgress(MainActivity.this, progress, totalBars);
+                                updateProgress();
+                            }
+                            updateUsername();
                         }
                     }
                 }); // END LAUNCHER
@@ -87,8 +91,8 @@ public class MainActivity extends AppCompatActivity {
         if (savedInstanceState != null) {
             progress = savedInstanceState.getInt(Utils.PROGRESS_KEY);
             totalBars = savedInstanceState.getInt(Utils.BAR_NUMBER_KEY);
-            updateProgress();
         }
+        updateProgress();
 
 
         // --- --- declaration of actionListeners --- --- //
@@ -138,9 +142,9 @@ public class MainActivity extends AppCompatActivity {
             updateProgress();
         }
 
-        // Set the text of the greeting to Hello + username with placeholders
-        TextView tv = findViewById(R.id.tvTitulo);
-        tv.setText(getString(R.string.saludo, PreferencesHandler.getUsername(this)));
+        updateUsername();
+
+
 
 
 
@@ -154,7 +158,10 @@ public class MainActivity extends AppCompatActivity {
 
     } // END OF onCreate
 
-
+    public void updateUsername(){// Set the text of the greeting to Hello + username with placeholders
+        TextView tv = findViewById(R.id.tvTitulo);
+        tv.setText(getString(R.string.saludo, PreferencesHandler.getUsername(this)));
+    }
 
 
     @Override
@@ -197,7 +204,7 @@ public class MainActivity extends AppCompatActivity {
     // -- GOTOs menu actions -- //
     public void gotoSettings(){
         Intent intent = new Intent(this, SettingsActivity.class);
-        startActivity(intent);
+        launcher.launch(intent);
     }
     private void gotoAbout() {
         Intent intent = new Intent(this, AboutActivity.class);

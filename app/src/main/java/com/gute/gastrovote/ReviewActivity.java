@@ -295,11 +295,13 @@ public class ReviewActivity extends AppCompatActivity {
         // check if bar was already done
         if (!bar.isDone()){
             this.progress++;
+            PreferencesHandler.saveProgress(this, this.progress);
         }
 
         // completar bar
         bar.setDone(true);
         bar.setReview(result);
+        new Repo(this).updateBar(bar);
 
         goBack(bar);
     }
@@ -308,7 +310,7 @@ public class ReviewActivity extends AppCompatActivity {
     public void goBack(){
         goBack(null);
     }
-    public void goBack(Serializable bar){
+    public void goBack(Bar bar){
         checkPermissionAndNotify();
         Intent infoCarrier = new Intent();
         infoCarrier.putExtra(Utils.PROGRESS_KEY, progress);

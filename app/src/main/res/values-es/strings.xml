@@ -75,6 +75,10 @@
     <string name="conn_info_noConn">· Desconectado: la web del bar no estará disponible</string>
     <string name="progress_ntf_title">Progreso actualizado</string>
     <string name="progress_ntf_text">Llevas %1i bares completados!</string>
-
+    <string name="share_text">Estoy probando la tapa %1s de %2s en la ruta de la tapa con %3s</string><!-- %3 is app name -->
+    <string name="not_available">No disponible</string>
+    <string name="user">Usuario</string>
+    <string name="user_field_form">"Usuario: "</string>
+    <string name="bt_apply">APLICAR</string>
 
 </resources>

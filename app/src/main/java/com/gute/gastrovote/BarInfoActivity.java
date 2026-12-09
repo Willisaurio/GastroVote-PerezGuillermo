@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.RatingBar;
 import android.widget.TextView;
@@ -15,7 +16,6 @@ import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
-import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.graphics.Insets;
@@ -56,6 +56,10 @@ public class BarInfoActivity extends AppCompatActivity {
             //noinspection deprecation
             bar = (Bar) getIntent().getSerializableExtra("bar");
         }
+        if (this.bar == null) {
+            finish();
+            return;
+        }
         this.progress = getIntent().getIntExtra(Utils.PROGRESS_KEY, 0);
         // Apply bar values to UI displays
         updateBarCardUi();
@@ -68,14 +72,19 @@ public class BarInfoActivity extends AppCompatActivity {
                     public void onActivityResult(ActivityResult resultado) {
 
                         if (resultado.getResultCode() == RESULT_OK && null != resultado.getData()) {
-                            if (resultado.getData().getSerializableExtra(Utils.BAR_KEY) != null) {
-                                TextView tv = findViewById(R.id.tvReview);
-                                Bar bar = (Bar) resultado.getData().getSerializableExtra(Utils.BAR_KEY);
-                                assert bar != null;
-                                tv.setText(bar.getReview());
+                            Object obj;
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                obj = resultado.getData().getSerializableExtra(Utils.BAR_KEY, Bar.class);
+                            } else {
+                                //noinspection deprecation
+                                obj = resultado.getData().getSerializableExtra(Utils.BAR_KEY);
                             }
-                            if (resultado.getData().getBooleanExtra(Utils.MADE_REVIEW_KEY, false)) {
-                                bar.setDone(true);
+                            if (obj instanceof Bar) {
+                                bar = (Bar) obj;
+                                TextView tv = findViewById(R.id.tvReview);
+                                if (tv != null) {
+                                    tv.setText(bar.getReview());
+                                }
                                 updateBarCardUi();
                             }
                         }
@@ -88,19 +97,30 @@ public class BarInfoActivity extends AppCompatActivity {
         findViewById(R.id.btReview).setOnClickListener(v -> gotoReview());
         findViewById(R.id.ivFavorite).setOnClickListener(v -> swFav());
 
-        // TODO add actionlistener for explicit intents
+        // ACTION LISTENERS
+        Button btCall = findViewById(R.id.btCall), btWeb = findViewById(R.id.btWeb), btGeo = findViewById(R.id.btGeo), btShare = findViewById(R.id.btShare);
 
-        // Review Button ActionListener
-        findViewById(R.id.btReview).setOnClickListener(v -> {
-            Intent intent = new Intent(this, ReviewActivity.class);
-            intent.putExtra(Utils.BAR_KEY, this.bar);
-            launcher.launch(intent);
-        });
+        if (!this.bar.getTelf().isEmpty()){
+            btCall.setOnClickListener(BarInfoActivity.this::actionDial);
+        } else {
+            btCall.setOnClickListener(v -> Utils.sayShort(this,getResources().getString(R.string.not_available)));
+        }
+        if (!this.bar.getWeb().isEmpty()) {
+            btWeb.setOnClickListener(BarInfoActivity.this::actionWeb);
+        } else {
+            btWeb.setOnClickListener(v -> Utils.sayShort(this,getResources().getString(R.string.not_available)));
+        }
+
+        if (!this.bar.getGeo().isEmpty()) {
+            btGeo.setOnClickListener(BarInfoActivity.this::actionGeo);
+        } else {
+            btGeo.setOnClickListener(v -> Utils.sayShort(this,getResources().getString(R.string.not_available)));
+        }
+        btShare.setOnClickListener(BarInfoActivity.this::actionShare);
+
 
 
     } // END ON CREATE
-
-
 
 
 
@@ -110,6 +130,7 @@ public class BarInfoActivity extends AppCompatActivity {
 
     // go back (from utils)
     public void goBack(){
+        // TODO return some sort of info to update Bar list
         finish();
     }
 
@@ -156,5 +177,30 @@ public class BarInfoActivity extends AppCompatActivity {
     public void swFav(){
         bar.setFav(!bar.isFav());
         updateBarCardUi();
+        new Repo(this).updateBar(bar);
+    }
+
+    // --- explicit intents' gotos --- //
+    public void actionDial(View v){
+        Intent intent = new Intent(Intent.ACTION_DIAL);
+        intent.setData(bar.getTelfUri());
+        startActivity(intent);
+    }
+    public void actionWeb(View v){
+        Intent intent = new Intent(Intent.ACTION_VIEW);
+        intent.setData(bar.getWebUri());
+        startActivity(intent);
+    }
+    public void actionGeo(View v){
+        Intent intent = new Intent(Intent.ACTION_VIEW);
+        intent.setData(bar.getGeoUri());
+        startActivity(intent);
+    }
+    public void actionShare(View v){
+        if (bar.getReview().isEmpty()){return;} // check if review exists
+        String text = getResources().getString(R.string.share_text, bar.getTapaName(), bar.getBarName(), getResources().getString(R.string.app_name));
+        Intent intent = new Intent(Intent.ACTION_SEND);
+        intent.setType("text/plain");
+        intent.putExtra(Intent.EXTRA_TEXT, text);
     }
 }

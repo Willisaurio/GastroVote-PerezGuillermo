@@ -17,7 +17,7 @@ public abstract class AppDB extends RoomDatabase{
         if (INSTANCE == null) {
             synchronized (AppDB.class) {
                 if (INSTANCE == null) {
-                    Room.databaseBuilder(c.getApplicationContext(), AppDB.class, "GastroVote_DB").build();
+                    INSTANCE = Room.databaseBuilder(c.getApplicationContext(), AppDB.class, "GastroVote_DB").build();
                 }
             }
         }

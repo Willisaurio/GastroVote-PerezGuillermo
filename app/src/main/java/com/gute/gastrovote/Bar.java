@@ -21,74 +21,35 @@ public class Bar implements Serializable {
     private float rating;
     private String review = "";
     private String telf;
-    private Uri web;
-    private Uri geo;
+    private String web;
+    private String geo;
 
 
 
-
-    //Constructors int id,
-    public Bar (int id, String barName, String tapa, double precio){
+    // empty constructor for db
+    public Bar (){}
+    public Bar (int id, String barName, String tapaName, String tapaDesc, double precio, float rating){
         this.id = id;
         this.barName = barName;
-        this.tapaName = tapa;
-        this.tapaDesc = "";
-        this.precio = precio;
-        this.done = false;
-        this.fav = false;
-        this.rating = 0.0f;
-    }
-    public Bar (int id, String barName, String tapa, double precio, float rating){
-        this.id = id;
-        this.barName = barName;
-        this.tapaName = tapa;
-        this.tapaDesc = "";
+        this.tapaName = tapaName;
+        this.tapaDesc = tapaDesc;
         this.precio = precio;
         this.done = false;
         this.fav = false;
         this.rating = rating;
     }
-    public Bar (int id, String barName, String tapa, double precio, boolean fav, float rating){
+
+    public Bar (int id, String barName, String tapaName, String tapaDesc, double precio, boolean fav, float rating){
         this.id = id;
         this.barName = barName;
-        this.tapaName = tapa;
-        this.tapaDesc = "";
+        this.tapaName = tapaName;
+        this.tapaDesc = tapaDesc;
         this.precio = precio;
         this.done = false;
         this.fav = fav;
         this.rating = rating;
     }
-    public Bar (int id, String barName, String tapa, String desc, double precio){
-        this.id = id;
-        this.barName = barName;
-        this.tapaName = tapa;
-        this.precio = precio;
-        this.tapaDesc = desc;
-        this.done = false;
-        this.fav = false;
-        this.rating = 0.0f;
-    }
-    public Bar (int id, String barName, String tapa, String desc, double precio, float rating){
-        this.id = id;
-        this.barName = barName;
-        this.tapaName = tapa;
-        this.precio = precio;
-        this.tapaDesc = desc;
-        this.done = false;
-        this.fav = false;
-        this.rating = rating;
-    }
-    public Bar (int id, String barName, String tapa, String desc, double precio, boolean fav, float rating){
-        this.id = id;
-        this.barName = barName;
-        this.tapaName = tapa;
-        this.tapaDesc = desc;
-        this.precio = precio;
-        this.done = false;
-        this.fav = fav;
-        this.rating = rating;
-    }
-    public Bar (int id, String barName, String tapa, String desc, double precio, boolean done, boolean fav, float rating, String telf, Uri web, Uri geo){
+    public Bar (int id, String barName, String tapa, String desc, double precio, boolean done, boolean fav, float rating, String telf, String web, String geo){
         this.id = id;
         this.barName = barName;
         this.tapaName = tapa;
@@ -154,15 +115,16 @@ public class Bar implements Serializable {
         this.rating = rating;
     }
     public String getReview() {
-        return review;
+        return review != null ? review : "";
     }
     public void setReview(String review) {
         this.review = review;
     }
     public String getTelf() {
-        return telf;
+        return telf != null ? telf : "";
     }
     public Uri getTelfUri(){
+        if (this.telf == null || this.telf.isEmpty()){return null;}
         String[] digits = this.telf.split(" ");
         StringBuilder sb = new StringBuilder();
         for (String digit : digits) {
@@ -173,18 +135,30 @@ public class Bar implements Serializable {
     public void setTelf(String telf) {
         this.telf = telf;
     }
-    public Uri getWeb() {
-        return web;
+    public String getWeb() {
+        return web != null ? web : "";
     }
-    public void setWeb(Uri web) {
+    public Uri getWebUri(){
+        if (this.web == null || this.web.isEmpty()){return null;}
+        return Uri.parse(this.web);
+    }
+    public void setWeb(String web) {
         this.web = web;
     }
-    public Uri getGeo() {
-        return geo;
+    public String getGeo() {
+        return geo != null ? geo : "";
     }
-    public void setGeo(Uri geo) {
+    public Uri getGeoUri(){
+        if (this.geo == null || this.geo.isEmpty()){return null;}
+        if (this.geo.matches("geo:0,0\\?q=.*")){
+            return Uri.parse(this.geo);
+        }
+        return Uri.parse("geo:0,0?q="+this.geo);
+    }
+    public void setGeo(String geo) {
         this.geo = geo;
     }
+
 
 
     /**
@@ -200,7 +174,7 @@ public class Bar implements Serializable {
         bars.put(4, new Bar(4,"Bar Cobatillas", "Rollito de salmón", "Rollitos de salmón con queso fresco y aguacate", 4.50, 4.5f));
         bars.put(5, new Bar(5,"Bar El Guapo", "Croquetas de jamón", "croquetas rellenas de tacos de jamón serrano", 2.80, true, 3.5f));
         bars.put(6, new Bar(6,"Rosarito", "Alcachofas con jamón", "inaudito", 6.00, 3f));
-        bars.put(7, new Bar(7,"Bar Santomera", "Jamón serrano y parmesano", "tacos o cortes de jamón con queso parmesano rallado", 8.15));
+        bars.put(7, new Bar(7,"Bar Santomera", "Jamón serrano y parmesano", "tacos o cortes de jamón con queso parmesano rallado", 8.15, 2.0f));
         bars.put(8, new Bar(8,"Bar Alquerías", "Almejas a la plancha", "Una esquisitez digna de las playas", 9.50, 4.5f));
         return bars;
     }
