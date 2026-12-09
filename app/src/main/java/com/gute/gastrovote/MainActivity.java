@@ -10,18 +10,8 @@ import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
-import android.view.View;
-import android.widget.Button;
-import android.widget.CheckBox;
-import android.widget.EditText;
-import android.widget.ImageView;
 import android.widget.ProgressBar;
-import android.widget.RadioButton;
-import android.widget.RadioGroup;
-import android.widget.RatingBar;
-import android.widget.SeekBar;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.activity.result.ActivityResult;
@@ -29,7 +19,6 @@ import androidx.activity.result.ActivityResultCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.view.menu.MenuBuilder;
 import androidx.appcompat.widget.Toolbar;
@@ -38,14 +27,8 @@ import androidx.core.view.MenuProvider;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.google.android.material.switchmaterial.SwitchMaterial;
-
-
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Objects;
-
 
 
 public class MainActivity extends AppCompatActivity {
@@ -57,6 +40,7 @@ public class MainActivity extends AppCompatActivity {
     private int totalBars;
     private ConnectivityManager.NetworkCallback networkCallback;
     private ActivityResultLauncher<Intent> launcher;
+    private Repo repo;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -69,9 +53,21 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
-        // --- --- declaration IntentLauncher --- --- //
+        // Initialize params
         this.progress = 0;
         this.totalBars = 0;
+        // Fill database if Empty. Only executed first time
+        if (!PreferencesHandler.isDBGenerated(this)) {
+            repo = new Repo(this);
+            HashMap<Integer, Bar> bars = Bar.getDefaultBars();
+            for (Map.Entry<Integer, Bar> entry : bars.entrySet()) {
+                repo.insertBar(entry.getValue());
+                this.totalBars++;
+            }
+            PreferencesHandler.generateDB(this);
+        }
+
+        // --- --- declaration IntentLauncher --- --- //
         launcher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(), new ActivityResultCallback<ActivityResult>() {
                     @Override
@@ -85,8 +81,14 @@ public class MainActivity extends AppCompatActivity {
                     }
                 }); // END LAUNCHER
 
-                updateInternetConnectionStatus();
-                updateProgress();
+        updateInternetConnectionStatus();
+
+        // Restore saved values if existing
+        if (savedInstanceState != null) {
+            progress = savedInstanceState.getInt(Utils.PROGRESS_KEY);
+            totalBars = savedInstanceState.getInt(Utils.BAR_NUMBER_KEY);
+            updateProgress();
+        }
 
 
         // --- --- declaration of actionListeners --- --- //
@@ -126,7 +128,7 @@ public class MainActivity extends AppCompatActivity {
 
         }); // End of toolbar actionListeners
 
-
+        findViewById(R.id.btGotoList).setOnClickListener(v -> gotoList());
 
         // --- --- END declaration of actionListeners --- --- //
 
@@ -139,6 +141,17 @@ public class MainActivity extends AppCompatActivity {
         // Set the text of the greeting to Hello + username with placeholders
         TextView tv = findViewById(R.id.tvTitulo);
         tv.setText(getString(R.string.saludo, PreferencesHandler.getUsername(this)));
+
+
+
+
+
+
+
+
+
+
+
     } // END OF onCreate
 
 
@@ -190,7 +203,7 @@ public class MainActivity extends AppCompatActivity {
         Intent intent = new Intent(this, AboutActivity.class);
         startActivity(intent);
     }
-    public void gotoList(View v){
+    public void gotoList(){
 
         Intent intent = new Intent(this, BarListActivity.class);
         launcher.launch(intent);

@@ -1,6 +1,9 @@
 package com.gute.gastrovote;
 
+import android.Manifest;
+import android.app.PendingIntent;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
@@ -15,10 +18,15 @@ import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
+import androidx.core.app.NotificationCompat;
+import androidx.core.app.NotificationManagerCompat;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -96,6 +104,9 @@ public class ReviewActivity extends AppCompatActivity {
         findViewById(R.id.clearBtn).setOnClickListener(v -> confirmClearingDialog());
         findViewById(R.id.btnPublish).setOnClickListener(v -> calcular());
         findViewById(R.id.swMeGusta).setOnClickListener(v -> updateLikeTextView());
+
+        // Notifications channel
+        NtfHelper.createNotificationChannel(this);
 
 
     } // END ON CREATE
@@ -298,10 +309,56 @@ public class ReviewActivity extends AppCompatActivity {
         goBack(null);
     }
     public void goBack(Serializable bar){
+        checkPermissionAndNotify();
         Intent infoCarrier = new Intent();
         infoCarrier.putExtra(Utils.PROGRESS_KEY, progress);
         infoCarrier.putExtra(Utils.BAR_KEY, bar);
         setResult(RESULT_OK, infoCarrier);
         finish();
+    }
+    // TODO add notifications
+    private final ActivityResultLauncher<String> requestPermissionLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), isGranted -> {
+                if (isGranted) {
+                    showNotification();
+                }
+            });
+    private void checkPermissionAndNotify() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                    == PackageManager.PERMISSION_GRANTED) {
+                showNotification();
+            } else {
+                requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
+            }
+        } else {
+            showNotification();
+        }
+    }
+
+    private void showNotification() {
+        Intent intent = new Intent(this, MainActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+
+        PendingIntent pendingIntent = PendingIntent.getActivity(
+                this,
+                0,
+                intent,
+                PendingIntent.FLAG_IMMUTABLE
+        );
+
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(this, NtfHelper.CHANNEL_ID)
+                .setSmallIcon(R.drawable.check_ic) // Usa un ícono vectorial válido
+                .setContentTitle(getResources().getString(R.string.progress_ntf_title))
+                .setContentText(getResources().getString(R.string.progress_ntf_text, this.progress))
+                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                .setContentIntent(pendingIntent)
+                .setAutoCancel(true);
+
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+                ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                        == PackageManager.PERMISSION_GRANTED) {
+            NotificationManagerCompat.from(this).notify(NtfHelper.NOTIFICATION_ID, builder.build());
+        }
     }
 }

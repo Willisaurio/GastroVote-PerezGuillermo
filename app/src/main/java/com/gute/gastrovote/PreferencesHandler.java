@@ -10,6 +10,7 @@ public class PreferencesHandler {
     private static final String PREF_USER_NAME = "username";
     private static final String BAR_NUMBER_VALUE = "bar_count";
     private static final String DONE_BARS_VALUE = "done_bars";
+    private static final String DB_GENERATED = "db_generated";
 
     private static SharedPreferences getPrefs(Context context) {
         return context.getApplicationContext()
@@ -44,6 +45,15 @@ public class PreferencesHandler {
 
     public static int getTotalBars(Context context) {
         return getPrefs(context).getInt(BAR_NUMBER_VALUE, 0);
+    }
+
+    public static boolean isDBGenerated(Context c){
+        return getPrefs(c).getBoolean(DB_GENERATED, false);
+    }
+    public static void generateDB(Context c){
+        SharedPreferences.Editor editor = getPrefs(c).edit();
+        editor.putBoolean(DB_GENERATED, true);
+        editor.apply();
     }
 
 }

@@ -44,11 +44,40 @@ public class BarListActivity extends AppCompatActivity {
             //noinspection deprecation,unchecked
             bars = (HashMap<Integer, Bar>) savedInstanceState.getSerializable(STATE_MAP);
         } else {
-            bars = Bar.getDefaultBars();
+            Repo repo = new Repo(this);
+            // TODO Get bars from database
+            //bars = repo.getBars();
         }
         assert bars != null;
         barNumber = bars.size();
 
+        inflateBarList();
+
+        // handle navigation on back pressed or navigation icon pressed (toolbar)
+        Toolbar toolbar = findViewById(R.id.toolbar);
+        setSupportActionBar(toolbar);
+        toolbar.setNavigationOnClickListener(v -> goBack());
+
+        // register callback to go back to previous activity
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                goBack();
+            }
+        });
+
+
+    }// END ON CREATE
+
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putSerializable(STATE_MAP, bars);
+    }
+
+
+    public void inflateBarList(){
         // INFLATER
         LinearLayout linearLayoutBars = findViewById(R.id.linearLayoutBars);
         if (linearLayoutBars != null) {
@@ -77,28 +106,6 @@ public class BarListActivity extends AppCompatActivity {
                 linearLayoutBars.addView(cardView);
             }
         }
-
-        // handle navigation on back pressed or navigation icon pressed (toolbar)
-        Toolbar toolbar = findViewById(R.id.toolbar);
-        setSupportActionBar(toolbar);
-        toolbar.setNavigationOnClickListener(v -> goBack());
-
-        // register callback to go back to previous activity
-        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
-            @Override
-            public void handleOnBackPressed() {
-                goBack();
-            }
-        });
-
-
-    }// END ON CREATE
-
-
-    @Override
-    protected void onSaveInstanceState(@NonNull Bundle outState) {
-        super.onSaveInstanceState(outState);
-        outState.putSerializable(STATE_MAP, bars);
     }
 
 // --- --- GOTOs --- --- //

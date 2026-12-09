@@ -32,6 +32,11 @@ android {
 }
 
 dependencies {
+    val roomVersion = "2.8.5"
+    //noinspection UseTomlInstead
+    implementation("androidx.room:room-runtime:$roomVersion")
+    //noinspection UseTomlInstead
+    annotationProcessor("androidx.room:room-compiler:$roomVersion")
     implementation(libs.activity.ktx)
     implementation(libs.appcompat)
     implementation(libs.constraintlayout)

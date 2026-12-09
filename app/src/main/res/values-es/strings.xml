@@ -73,6 +73,8 @@
     <string name="conn_info_WiFi">· Conectado por WiFi</string>
     <string name="conn_info_mobile">· Conectado por datos móviles</string>
     <string name="conn_info_noConn">· Desconectado: la web del bar no estará disponible</string>
+    <string name="progress_ntf_title">Progreso actualizado</string>
+    <string name="progress_ntf_text">Llevas %1i bares completados!</string>
 
 
 </resources>

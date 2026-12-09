@@ -104,8 +104,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:id="@+id/btGotoList"
-            android:text="@string/app_init_bt_text"
-            android:onClick="gotoList"/>
+            android:text="@string/app_init_bt_text"/>
 
     </LinearLayout><Space
         android:layout_width="match_parent"

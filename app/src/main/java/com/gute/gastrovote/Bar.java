@@ -3,13 +3,15 @@ package com.gute.gastrovote;
 import android.net.Uri;
 
 import androidx.annotation.NonNull;
+import androidx.room.Entity;
+import androidx.room.PrimaryKey;
 
 import java.io.Serializable;
 import java.util.HashMap;
-import java.util.Map;
 
-@SuppressWarnings("unused")
+@Entity(tableName = "bar")
 public class Bar implements Serializable {
+    @PrimaryKey
     private int id;
     private String barName;
     private String tapaName;

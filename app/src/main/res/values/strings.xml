@@ -77,4 +77,6 @@
     <string name="conn_info_mobile">· Connected via mobile network</string>
     <string name="conn_info_noConn">· No connection: bar web won\'t be avaliable</string>
     <string name="dev_name" translatable="false">Guillermo</string>
+    <string name="progress_ntf_title">Route Progressed</string>
+    <string name="progress_ntf_text">You have completed %1i bars!</string>
 </resources>
