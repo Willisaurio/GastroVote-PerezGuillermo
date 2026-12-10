@@ -93,6 +93,7 @@ public class ReviewActivity extends AppCompatActivity {
             setResult(RESULT_CANCELED);
             Utils.sayLong(this, "ERROR: NULL BAR");
             finish();
+            return;
         }
         TextView tvTapaNameHeader = findViewById(R.id.tvTapaNameHeader), tvBarNameHeader = findViewById(R.id.tvBarNameHeader);
         tvTapaNameHeader.setText(bar.getTapaName());
@@ -107,6 +108,8 @@ public class ReviewActivity extends AppCompatActivity {
 
         // Notifications channel
         NtfHelper.createNotificationChannel(this);
+
+        // TODO Fix form functions
 
 
     } // END ON CREATE
@@ -283,8 +286,7 @@ public class ReviewActivity extends AppCompatActivity {
             result += "\n"+getResources().getString(R.string.comment)+":\n"+comment;
         }
 
-        TextView resumen = findViewById(R.id.tvResumen);
-        resumen.setText(result);
+
         if(ch.isChecked()){
             Toast.makeText(this, R.string.calculated, Toast.LENGTH_LONG).show();
         } else {
@@ -301,41 +303,53 @@ public class ReviewActivity extends AppCompatActivity {
         // completar bar
         bar.setDone(true);
         bar.setReview(result);
-        new Repo(this).updateBar(bar);
+        new Repo(this).updateBar(bar); // this works
 
         goBack(bar);
     }
 
+    private Bar pendingReturnBar;
+
     // new methods (v2)
     public void goBack(){
-        goBack(null);
-    }
-    public void goBack(Bar bar){
-        checkPermissionAndNotify();
-        Intent infoCarrier = new Intent();
-        infoCarrier.putExtra(Utils.PROGRESS_KEY, progress);
-        infoCarrier.putExtra(Utils.BAR_KEY, bar);
-        setResult(RESULT_OK, infoCarrier);
+        setResult(RESULT_CANCELED);
         finish();
     }
-    // TODO add notifications
+    public void goBack(Bar bar){
+        pendingReturnBar = bar;
+        checkPermissionAndNotify(bar);
+    }
+    // NOTIFICATIONS LAUNCHING AND HANDLING AND SO ON idk
     private final ActivityResultLauncher<String> requestPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), isGranted -> {
                 if (isGranted) {
                     showNotification();
                 }
+                if (pendingReturnBar != null) {
+                    finishWithResult(pendingReturnBar);
+                }
             });
-    private void checkPermissionAndNotify() {
+    private void checkPermissionAndNotify(Bar bar) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
                     == PackageManager.PERMISSION_GRANTED) {
                 showNotification();
+                finishWithResult(bar);
             } else {
                 requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
             }
         } else {
             showNotification();
+            finishWithResult(bar);
         }
+    }
+
+    private void finishWithResult(Bar bar) {
+        Intent infoCarrier = new Intent();
+        infoCarrier.putExtra(Utils.PROGRESS_KEY, progress);
+        infoCarrier.putExtra(Utils.BAR_KEY, bar);
+        setResult(RESULT_OK, infoCarrier);
+        finish();
     }
 
     private void showNotification() {

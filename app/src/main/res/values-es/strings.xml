@@ -15,7 +15,7 @@
     <string name="clear_confirm_dialog">¿Estás seguro de que quieres limpiar el formulario?</string>
     <string name="clear_confirm_dialog_title">Limpiar formulario</string>
     <string name="calc">CALCULAR PRECIO</string>
-    <string name="final_price">Resúmen</string>
+    <string name="final_price">Resumen</string>
     <string name="empty_field_warning">Indica el bar y la tapa</string>
     <string name="bad_price">Introduce un precio válido</string>
     <string name="calculated">Precio calculado</string>
@@ -74,11 +74,12 @@
     <string name="conn_info_mobile">· Conectado por datos móviles</string>
     <string name="conn_info_noConn">· Desconectado: la web del bar no estará disponible</string>
     <string name="progress_ntf_title">Progreso actualizado</string>
-    <string name="progress_ntf_text">Llevas %1i bares completados!</string>
+    <string name="progress_ntf_text">¡Llevas %1$d bares completados!</string>
     <string name="share_text">Estoy probando la tapa %1s de %2s en la ruta de la tapa con %3s</string><!-- %3 is app name -->
     <string name="not_available">No disponible</string>
     <string name="user">Usuario</string>
     <string name="user_field_form">"Usuario: "</string>
     <string name="bt_apply">APLICAR</string>
+    <string name="no_review">Sin Reseña</string>
 
 </resources>

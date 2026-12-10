@@ -79,15 +79,11 @@ public class BarListActivity extends AppCompatActivity {
         });
 
         launcher = registerForActivityResult(
-                new ActivityResultContracts.StartActivityForResult(), new ActivityResultCallback<ActivityResult>() {
-            @Override
-            public void onActivityResult(ActivityResult resultado) {
-                if (resultado.getResultCode() == RESULT_OK) {
-                    // TODO update/rebuild bar list
-                    inflateBarList();
-                }
-            }
-        }); // END LAUNCHER
+                new ActivityResultContracts.StartActivityForResult(), resultado -> {
+                    if (resultado.getResultCode() == RESULT_OK) {
+                        refreshBars();
+                    }
+                }); // END LAUNCHER
 
 
     }// END ON CREATE
@@ -133,12 +129,35 @@ public class BarListActivity extends AppCompatActivity {
     }
 
 // --- --- GOTOs --- --- //
+    @Override
+    protected void onResume() {
+        super.onResume();
+        refreshBars();
+    }
+
+    public void refreshBars() {
+        Repo repo = new Repo(this);
+        repo.getBars(barList -> {
+            if (bars == null) {
+                bars = new HashMap<>();
+            }
+            bars.clear();
+            if (barList != null) {
+                for (Bar b : barList) {
+                    bars.put(b.getId(), b);
+                }
+            }
+            barNumber = bars.size();
+            inflateBarList();
+        });
+    }
+
     public void gotoReview(int barId){
         // Get clicked bar and send it to BarInfoActivity
         Intent intent = new Intent(this, BarInfoActivity.class);
         intent.putExtra(Utils.BAR_KEY, bars.get(barId));
         intent.putExtra(Utils.PROGRESS_KEY, countBars());
-        startActivity(intent);
+        launcher.launch(intent);
     }
     public void goBack(){
         Intent infoCarrier = new Intent();

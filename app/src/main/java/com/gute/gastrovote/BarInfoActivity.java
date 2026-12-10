@@ -72,21 +72,15 @@ public class BarInfoActivity extends AppCompatActivity {
                     public void onActivityResult(ActivityResult resultado) {
 
                         if (resultado.getResultCode() == RESULT_OK && null != resultado.getData()) {
-                            Object obj;
+                            Bar returnedBar;
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                                obj = resultado.getData().getSerializableExtra(Utils.BAR_KEY, Bar.class);
+                                returnedBar = resultado.getData().getSerializableExtra(Utils.BAR_KEY, Bar.class);
                             } else {
                                 //noinspection deprecation
-                                obj = resultado.getData().getSerializableExtra(Utils.BAR_KEY);
+                                returnedBar = (Bar) resultado.getData().getSerializableExtra(Utils.BAR_KEY);
                             }
-                            if (obj instanceof Bar) {
-                                bar = (Bar) obj;
-                                TextView tv = findViewById(R.id.tvReview);
-                                if (tv != null) {
-                                    tv.setText(bar.getReview());
-                                }
-                                updateBarCardUi();
-                            }
+                            bar = returnedBar;
+                            updateBarCardUi();
                         }
 
                     }
@@ -130,7 +124,9 @@ public class BarInfoActivity extends AppCompatActivity {
 
     // go back (from utils)
     public void goBack(){
-        // TODO return some sort of info to update Bar list
+        Intent intent = new Intent();
+        intent.putExtra(Utils.BAR_KEY, bar);
+        setResult(RESULT_OK, intent);
         finish();
     }
 
@@ -144,8 +140,10 @@ public class BarInfoActivity extends AppCompatActivity {
 
     @SuppressLint("DefaultLocale")
     public void updateBarCardUi(){
-        if (bar != null) {
-            TextView tvTitle = findViewById(R.id.tvTitle), tvSubtitle = findViewById(R.id.tvSubtitle), tvPrice = findViewById(R.id.tvPrice), tvBarAddress = findViewById(R.id.tvBarAddress), tvBarPhone = findViewById(R.id.tvBarPhone);
+        if (this.bar != null) {
+            TextView tvTitle = findViewById(R.id.tvTitle), tvSubtitle = findViewById(R.id.tvSubtitle),
+                    tvPrice = findViewById(R.id.tvPrice), tvBarAddress = findViewById(R.id.tvBarAddress),
+                    tvBarPhone = findViewById(R.id.tvBarPhone), tvReview = findViewById(R.id.tvReview);
             ImageView ivFavorite = findViewById(R.id.ivFavorite), ivDone = findViewById(R.id.ivDone);
             RatingBar cardRatingBar = findViewById(R.id.cardRatingBar);
             if (tvTitle != null) {
@@ -171,6 +169,13 @@ public class BarInfoActivity extends AppCompatActivity {
             }
             if (tvBarPhone != null) {
                 tvBarPhone.setText(bar.getTelf());
+            }
+            if (tvReview != null) {
+                if (bar.getReview() != null && !bar.getReview().isEmpty()) {
+                    tvReview.setText(bar.getReview());
+                } else {
+                    tvReview.setText(R.string.no_review);
+                }
             }
         }
     }

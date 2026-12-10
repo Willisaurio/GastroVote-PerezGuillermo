@@ -167,8 +167,15 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onStart() {
         super.onStart();
+        updateProgress();
         updateInternetConnectionStatus();
         registerNetworkCallback();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        updateProgress();
     }
 
     @Override
