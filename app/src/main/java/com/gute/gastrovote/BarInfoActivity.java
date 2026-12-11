@@ -207,5 +207,6 @@ public class BarInfoActivity extends AppCompatActivity {
         Intent intent = new Intent(Intent.ACTION_SEND);
         intent.setType("text/plain");
         intent.putExtra(Intent.EXTRA_TEXT, text);
+        startActivity(Intent.createChooser(intent, getResources().getString(R.string.shareUppercase)));
     }
 }

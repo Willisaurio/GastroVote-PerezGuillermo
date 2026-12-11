@@ -95,16 +95,38 @@ public class ReviewActivity extends AppCompatActivity {
             finish();
             return;
         }
-        TextView tvTapaNameHeader = findViewById(R.id.tvTapaNameHeader), tvBarNameHeader = findViewById(R.id.tvBarNameHeader);
+        TextView tvTapaNameHeader = findViewById(R.id.tvTapaNameHeader),
+                tvBarNameHeader = findViewById(R.id.tvBarNameHeader),
+                tvResumen = findViewById(R.id.tvResumen);
         tvTapaNameHeader.setText(bar.getTapaName());
-
         tvBarNameHeader.setText(bar.getBarName());
+        if (bar.getReview() != null && !bar.getReview().isEmpty()) {
+            tvResumen.setText(bar.getReview());
+        } else {
+            tvResumen.setText(R.string.no_review);
+        }
 
 
         // ActionListeners
         findViewById(R.id.clearBtn).setOnClickListener(v -> confirmClearingDialog());
         findViewById(R.id.btnPublish).setOnClickListener(v -> calcular());
         findViewById(R.id.swMeGusta).setOnClickListener(v -> updateLikeTextView());
+        findViewById(R.id.cbEstudiante).setOnClickListener(this::checkStudentId);
+        // ActionListeners/dynamic UI elements
+        ((RatingBar) findViewById(R.id.ratingBar)).setOnRatingBarChangeListener((ratingBar, rating, fromUser) -> updateRatingTv(rating));
+        ((SeekBar) findViewById(R.id.seekBar)).setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                updateValueForMoneyTv(seekBar, progress, fromUser);
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar) {}
+
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) {}
+        });
+
 
         // Notifications channel
         NtfHelper.createNotificationChannel(this);
@@ -151,8 +173,6 @@ public class ReviewActivity extends AppCompatActivity {
         tvRating.setText(R.string.not_rated);
         EditText comment = findViewById(R.id.editTextTextMultiLine);
         comment.setText("");
-        TextView tvResumen = findViewById(R.id.tvResumen);
-        tvResumen.setText(R.string.final_price);
 
         CheckBox cbVegan = findViewById(R.id.cbVegan), cbGlutenFree = findViewById(R.id.cbGlutenFree), cbSpicy = findViewById(R.id.cbSpicy);
         cbVegan.setChecked(false);
@@ -319,6 +339,30 @@ public class ReviewActivity extends AppCompatActivity {
         pendingReturnBar = bar;
         checkPermissionAndNotify(bar);
     }
+    // Dynamic UI utils (old methods from v1 rewrited)
+    public void updateRatingTv(float rating){
+        TextView tv = findViewById(R.id.tvRating);
+        if (rating >= 5){
+            tv.setText(R.string.review_5);
+        } else if (rating >= 4){
+            tv.setText(R.string.review_4);
+        } else if (rating >= 3){
+            tv.setText(R.string.review_3);
+        } else if (rating >= 2){
+            tv.setText(R.string.review_2);
+        } else if (rating > 0){
+            tv.setText(R.string.review_1);
+        } else {
+            tv.setText(R.string.not_rated);
+        }
+    }
+
+    public void updateValueForMoneyTv(SeekBar seekBar, int progress, boolean fromUser){
+        ((TextView)findViewById(R.id.tvScore)).setText(getString(R.string.value_for_moeny_score, progress));
+    }
+
+
+
     // NOTIFICATIONS LAUNCHING AND HANDLING AND SO ON idk
     private final ActivityResultLauncher<String> requestPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), isGranted -> {
