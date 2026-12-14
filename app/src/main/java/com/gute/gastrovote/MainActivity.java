@@ -246,11 +246,11 @@ public class MainActivity extends AppCompatActivity {
         ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
         TextView tvConnInfo = findViewById(R.id.tvConnectionInfo);
         boolean connected = false;
-        if (cm != null) {
+        if (Utils.isOnline(this) && cm != null) {
             Network network = cm.getActiveNetwork();
             if (network != null) {
                 NetworkCapabilities capabilities = cm.getNetworkCapabilities(network);
-                if (capabilities != null && capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)) {
+                if (capabilities != null) {
                     if (capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) {
                         tvConnInfo.setText(getString(R.string.conn_info_WiFi));
                         connected = true;

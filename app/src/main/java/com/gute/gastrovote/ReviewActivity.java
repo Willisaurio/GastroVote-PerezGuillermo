@@ -397,7 +397,8 @@ public class ReviewActivity extends AppCompatActivity {
     }
 
     private void showNotification() {
-        Intent intent = new Intent(this, MainActivity.class);
+        Intent intent = new Intent(this, BarInfoActivity.class);
+        intent.putExtra(Utils.BAR_KEY, bar);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
 
         PendingIntent pendingIntent = PendingIntent.getActivity(

@@ -49,13 +49,13 @@ public class Bar implements Serializable {
         this.fav = fav;
         this.rating = rating;
     }
-    public Bar (int id, String barName, String tapa, String desc, double precio, boolean done, boolean fav, float rating, String telf, String web, String geo){
+    public Bar (int id, String barName, String tapa, String desc, double precio, boolean fav, float rating, String telf, String web, String geo){
         this.id = id;
         this.barName = barName;
         this.tapaName = tapa;
         this.tapaDesc = desc;
         this.precio = precio;
-        this.done = done;
+        this.done = false;
         this.fav = fav;
         this.rating = rating;
         this.telf = telf;
@@ -168,11 +168,11 @@ public class Bar implements Serializable {
     @NonNull
     public static HashMap<Integer, Bar> getDefaultBars(){
         HashMap<Integer, Bar> bars = new HashMap<>();
-        bars.put(1, new Bar(1,"Bar Paco", "Tortilla de patatas", "Un clásico de la cocina española", 3.25, true, 5f));
+        bars.put(1, new Bar(1,"Bar Paco", "Tortilla de patatas", "Un clásico de la cocina española", 3.25, true, 5f, "649475624", "https://neogute.neocities.org", ""));
         bars.put(2, new Bar(2,"Bar Stop", "Pulpo", "Una única rodaja de pulpo", 4.50, 2.5f));
         bars.put(3, new Bar(3,"3 Espadas", "Calamares a la romana", "Calamares con un rebozado crujiente", 6.40, 4f));
         bars.put(4, new Bar(4,"Bar Cobatillas", "Rollito de salmón", "Rollitos de salmón con queso fresco y aguacate", 4.50, 4.5f));
-        bars.put(5, new Bar(5,"Bar El Guapo", "Croquetas de jamón", "croquetas rellenas de tacos de jamón serrano", 2.80, true, 3.5f));
+        bars.put(5, new Bar(5,"Bar El Guapo", "Croquetas de jamón", "croquetas rellenas de tacos de jamón serrano", 2.80, true, 3.5f, "649475624", "https://video.somoselmundo.es", "geo:0,0?q=Bar%20El%20Guapo"));
         bars.put(6, new Bar(6,"Rosarito", "Alcachofas con jamón", "inaudito", 6.00, 3f));
         bars.put(7, new Bar(7,"Bar Santomera", "Jamón serrano y parmesano", "tacos o cortes de jamón con queso parmesano rallado", 8.15, 2.0f));
         bars.put(8, new Bar(8,"Bar Alquerías", "Almejas a la plancha", "Una esquisitez digna de las playas", 9.50, 4.5f));

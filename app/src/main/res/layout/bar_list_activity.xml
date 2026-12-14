@@ -15,17 +15,9 @@
         android:background="?attr/toolbar_bg_color"
         app:title="Ruta"
         app:navigationIcon="?attr/toolbar_back_ic"/>
-    <ScrollView
-        android:layout_width="match_parent"
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recyclerView"
         android:layout_height="match_parent"
-        android:contentDescription="@string/scroll_content_description">
-
-        <LinearLayout
-            android:id="@+id/linearLayoutBars"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="16dp" />
-
-    </ScrollView>
+        android:layout_width="match_parent"
+        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"/>
 </LinearLayout>

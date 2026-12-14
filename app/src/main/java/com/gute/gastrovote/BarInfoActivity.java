@@ -99,10 +99,14 @@ public class BarInfoActivity extends AppCompatActivity {
         } else {
             btCall.setOnClickListener(v -> Utils.sayShort(this,getResources().getString(R.string.not_available)));
         }
-        if (!this.bar.getWeb().isEmpty()) {
-            btWeb.setOnClickListener(BarInfoActivity.this::actionWeb);
-        } else {
+        // check internet to enable or disable web button
+        if (!Utils.isOnline(this)) {
+            // disable btWeb if not online
+            btWeb.setEnabled(false);
+        } else if (this.bar.getWeb().isEmpty()) {
             btWeb.setOnClickListener(v -> Utils.sayShort(this,getResources().getString(R.string.not_available)));
+        } else{
+                btWeb.setOnClickListener(BarInfoActivity.this::actionWeb);
         }
 
         if (!this.bar.getGeo().isEmpty()) {

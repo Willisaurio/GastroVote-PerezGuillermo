@@ -20,10 +20,13 @@ import androidx.appcompat.widget.Toolbar;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.recyclerview.widget.RecyclerView;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 
-public class BarListActivity extends AppCompatActivity {
+public class BarListActivity extends AppCompatActivity implements BarRecyclerAdapter.ListItemClick {
 
     private ActivityResultLauncher<Intent> launcher;
 
@@ -95,7 +98,7 @@ public class BarListActivity extends AppCompatActivity {
         outState.putSerializable(STATE_MAP, bars);
     }
 
-
+/* LEGACY: Bar List inflated instead RecyclerView. Restore if RecycledView causes problems
     public void inflateBarList(){
         // INFLATER
         LinearLayout linearLayoutBars = findViewById(R.id.linearLayoutBars);
@@ -126,6 +129,17 @@ public class BarListActivity extends AppCompatActivity {
                 linearLayoutBars.addView(cardView);
             }
         }
+    }
+*/
+    public void inflateBarList(boolean useRecycler){
+
+    }
+
+    public void inflateBarList(){
+        if (bars == null) return;
+        RecyclerView rv = findViewById(R.id.recyclerView);
+        BarRecyclerAdapter adapter = new BarRecyclerAdapter(new ArrayList<>(bars.values()), this);
+        rv.setAdapter(adapter);
     }
 
 // --- --- GOTOs --- --- //
@@ -177,5 +191,17 @@ public class BarListActivity extends AppCompatActivity {
             }
         }
         return doneBars;
+    }
+
+    @Override
+    public void onListItemClick(int position) {
+        // Get clicked bar and send it to BarInfoActivity
+        if (bars != null) {
+            List<Bar> barList = new ArrayList<>(bars.values());
+            if (position >= 0 && position < barList.size()) {
+                Bar selectedBar = barList.get(position);
+                gotoReview(selectedBar.getId());
+            }
+        }
     }
 }
