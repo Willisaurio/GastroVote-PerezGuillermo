@@ -86,5 +86,6 @@
     <string name="achievements">Logros</string>
     <string name="edit">Editar</string>
     <string name="remove">Eliminar</string>
+    <string name="size_small">Pequeña</string>
 
 </resources>

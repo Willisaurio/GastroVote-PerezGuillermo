@@ -1,5 +1,6 @@
 package com.gute.gastrovote;
 
+import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
 
@@ -10,7 +11,8 @@ public class Review implements Serializable {
     @PrimaryKey(autoGenerate = true)
     private long id;
     // Foreign key to Bar
-    private int barID;
+    @ColumnInfo(name = "barId")
+    private int barId;
     private String date;
     private String size;
     private double finalCost;
@@ -23,7 +25,7 @@ public class Review implements Serializable {
     public Review() {}
 
     public Review(int barID, String date, String size, double finalCost, float rating, byte valueForMoney, String tags, boolean liked, String comment) {
-        this.barID = barID;
+        this.barId = barID;
         this.date = date;
         this.size = size;
         this.finalCost = finalCost;
@@ -41,11 +43,18 @@ public class Review implements Serializable {
         this.id = id;
     }
 
+    public int getBarId() {
+        return barId;
+    }
+    public void setBarId(int barId) {
+        this.barId = barId;
+    }
+
     public int getBarID() {
-        return barID;
+        return barId;
     }
     public void setBarID(int barID) {
-        this.barID = barID;
+        this.barId = barID;
     }
 
     public String getDate() {

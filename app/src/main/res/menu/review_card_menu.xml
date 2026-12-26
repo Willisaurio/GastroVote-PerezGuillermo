@@ -4,7 +4,7 @@
     <item
         android:id="@+id/action_edit"
         android:title="@string/edit"
-        android:icon="@drawable/edit_ic"
+        android:icon="?attr/edit_ic"
         app:showAsAction="never"/>
     <item
         android:id="@+id/action_remove"

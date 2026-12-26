@@ -96,6 +96,21 @@ public class RepoBar {
         });
     }
 
+    public void getBarsWithReviews(final Consumer<List<BarWithReviews>> callback) {
+        executor.execute(new Runnable() {
+            @Override
+            public void run() {
+                final List<BarWithReviews> list = dao.getBarsWithReviews();
+                myHandler.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        callback.accept(list);
+                    }
+                });
+            }
+        });
+    }
+
 
 
 }

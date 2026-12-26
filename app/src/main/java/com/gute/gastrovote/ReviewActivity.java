@@ -34,6 +34,8 @@ import androidx.core.view.WindowInsetsCompat;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.switchmaterial.SwitchMaterial;
 
+import java.sql.Date;
+
 
 public class ReviewActivity extends AppCompatActivity {
 
@@ -228,7 +230,7 @@ public class ReviewActivity extends AppCompatActivity {
             multi = 3;
         } else {
             // defaults to 1
-            size = getResources().getString(R.string.size_tapa);
+            size = getResources().getString(R.string.size_small);
             multi = 1;
         }
         if ( sw.isChecked() ){
@@ -265,27 +267,27 @@ public class ReviewActivity extends AppCompatActivity {
          */
         String result = bar.getTapaName()+" - "+bar.getBarName()+"\n" +
                 getResources().getString(R.string.size)+": "+size+" - "+textRating+"/5 ("+tvRating.getText()+")\n";
-
+        String tags = "";
         if ( vegan ) {
-            result += getString(R.string.vegetarian);
+            tags += getString(R.string.vegetarian);
             if ( glutenFree || spicy ) {
-                result += ", ";
+                tags += ", ";
             } else {
-                result += "\n";
+                tags += "\n";
             }
         }
         if ( glutenFree ) {
-            result += getString(R.string.gluten_free);
+            tags += getString(R.string.gluten_free);
             if ( spicy ) {
-                result += ", ";
+                tags += ", ";
             } else {
-                result += "\n";
+                tags += "\n";
             }
         }
         if ( spicy ) {
-            result += getString(R.string.spicy)+"\n";
+            tags += getString(R.string.spicy)+"\n";
         }
-
+        result += tags;
         result += getResources().getString(R.string.value_for_money)+": "+sb.getProgress()+"/10 - "+getResources().getString(R.string.like)+": "+bool+"\n" +
                 getResources().getString(R.string.res_price)+bar.getPrecio()+" x "+multi+" = "+price+" €\n";
         if (stDisc) {
@@ -322,6 +324,17 @@ public class ReviewActivity extends AppCompatActivity {
         bar.setDone(true);
         bar.setReview(result);
         new RepoBar(this).updateBar(bar); // this works
+
+        // create a review and insert it into de DB
+        new RepoReview(this).insertReview(new Review(bar.getId(),
+                Utils.formatDateSQLtoEU(new Date(System.currentTimeMillis()).toString()),
+                size,
+                price,
+                rb.getRating(),
+                (byte) sb.getProgress(),
+                tags,
+                sw.isChecked(),
+                comment));
 
         goBack(bar);
     }

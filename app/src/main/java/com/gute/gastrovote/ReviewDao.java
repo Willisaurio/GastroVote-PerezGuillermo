@@ -4,6 +4,7 @@ import androidx.room.Dao;
 import androidx.room.Delete;
 import androidx.room.Insert;
 import androidx.room.Query;
+import androidx.room.Transaction;
 import androidx.room.Update;
 
 import java.util.List;
@@ -28,4 +29,8 @@ public interface ReviewDao {
 
     @Delete
     void deleteReview(Review review);
+
+    @Transaction
+    @Query("SELECT * FROM review")
+    List<ReviewWithBar> getReviewsWithBar();
 }

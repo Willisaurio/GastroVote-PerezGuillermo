@@ -90,5 +90,6 @@
     <string name="favourites">Favourites</string>
     <string name="achievements">Achievements</string>
     <string name="edit">Edit</string>
-    <string name="remove">Remove</string><!-- %3 is app name -->
+    <string name="remove">Remove</string>
+    <string name="size_small">Small</string><!-- %3 is app name -->
 </resources>

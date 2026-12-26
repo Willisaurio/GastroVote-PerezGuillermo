@@ -24,13 +24,16 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 public class ReviewListActivity extends AppCompatActivity {
 
     private List<Review> reviews;
     private RepoReview repoReview;
+    private final Map<Integer, String> barNames = new HashMap<>();
     public final String STATE_MAP = "review_list_state";
 
     @Override
@@ -77,12 +80,34 @@ public class ReviewListActivity extends AppCompatActivity {
     }
 
     public void loadReviews() {
-        repoReview.getReviews(reviewList -> {
+        RepoBar repoBar = new RepoBar(this);
+        repoBar.getBarsWithReviews(barWithReviewsList -> {
             reviews.clear();
-            if (reviewList != null) {
-                reviews.addAll(reviewList);
+            barNames.clear();
+            if (barWithReviewsList != null) {
+                for (BarWithReviews bwr : barWithReviewsList) {
+                    if (bwr.bar != null) {
+                        String barName = bwr.bar.getBarName();
+                        barNames.put(bwr.bar.getId(), barName != null ? barName : "Bar #" + bwr.bar.getId());
+                        if (bwr.reviews != null) {
+                            for (Review review : bwr.reviews) {
+                                review.setBarId(bwr.bar.getId());
+                                reviews.add(review);
+                            }
+                        }
+                    }
+                }
             }
-            inflateReviewList();
+            if (reviews.isEmpty()) {
+                repoReview.getReviews(reviewList -> {
+                    if (reviewList != null) {
+                        reviews.addAll(reviewList);
+                    }
+                    inflateReviewList();
+                });
+            } else {
+                inflateReviewList();
+            }
         });
     }
 
@@ -105,7 +130,11 @@ public class ReviewListActivity extends AppCompatActivity {
             ImageView ivMenu = cardView.findViewById(R.id.ivMenu);
 
             if (tvTitle != null) {
-                tvTitle.setText(String.format(Locale.getDefault(), "Bar #%d", review.getBarID()));
+                String barName = barNames.get(review.getBarId());
+                if (barName == null || barName.isEmpty()) {
+                    barName = String.format(Locale.getDefault(), "Bar #%d", review.getBarId());
+                }
+                tvTitle.setText(barName);
             }
             if (tvDate != null) {
                 tvDate.setText(review.getDate() != null ? review.getDate() : "");

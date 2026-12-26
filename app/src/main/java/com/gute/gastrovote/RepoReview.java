@@ -44,4 +44,11 @@ public class RepoReview {
     public void deleteReview(final Review review) {
         executor.execute(() -> dao.deleteReview(review));
     }
+
+    public void getReviewsWithBar(final Consumer<List<ReviewWithBar>> callback) {
+        executor.execute(() -> {
+            final List<ReviewWithBar> list = dao.getReviewsWithBar();
+            myHandler.post(() -> callback.accept(list));
+        });
+    }
 }
