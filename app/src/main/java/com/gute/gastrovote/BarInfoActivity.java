@@ -186,7 +186,7 @@ public class BarInfoActivity extends AppCompatActivity {
     public void swFav(){
         bar.setFav(!bar.isFav());
         updateBarCardUi();
-        new Repo(this).updateBar(bar);
+        new RepoBar(this).updateBar(bar);
     }
 
     // --- explicit intents' gotos --- //

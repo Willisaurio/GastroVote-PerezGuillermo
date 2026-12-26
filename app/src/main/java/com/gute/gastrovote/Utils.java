@@ -37,4 +37,23 @@ public class Utils {
         }
         return false;
     }
+
+
+    // inherited from last project
+    public static String formatDateSQLtoEU(String date) {
+        if (date==null || date.matches("\\d{2}/\\d{2}/\\d{4}")) {return date;}
+        return formatDate(date, "-", "/");
+    }
+
+    public static String formatDateEUtoSQL(String date) {
+        if (date==null || date.matches("\\d{4}-\\d{2}-\\d{2}")) {return date;}
+        return formatDate(date, "/", "-");
+    }
+
+    private static String formatDate(String date, String from, String to) {
+        String[] fields = date.split(from);
+        if(fields[1].length()<2) {fields[1]="0"+fields[1];}
+        if(fields[0].length()<2) {fields[0]="0"+fields[0];}
+        return fields[2]+to+fields[1]+to+fields[0];
+    }
 }

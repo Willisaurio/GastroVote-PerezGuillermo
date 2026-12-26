@@ -6,10 +6,11 @@ import androidx.room.Database;
 import androidx.room.Room;
 import androidx.room.RoomDatabase;
 
-@Database(entities = {Bar.class}, version = 1)
-public abstract class AppDB extends RoomDatabase{
+@Database(entities = {Bar.class, Review.class}, version = 2)
+public abstract class AppDB extends RoomDatabase {
 
     public abstract BarDao barDao();
+    public abstract ReviewDao reviewDao();
 
     private static volatile AppDB INSTANCE;
 
@@ -17,7 +18,9 @@ public abstract class AppDB extends RoomDatabase{
         if (INSTANCE == null) {
             synchronized (AppDB.class) {
                 if (INSTANCE == null) {
-                    INSTANCE = Room.databaseBuilder(c.getApplicationContext(), AppDB.class, "GastroVote_DB").build();
+                    INSTANCE = Room.databaseBuilder(c.getApplicationContext(), AppDB.class, "GastroVote_DB")
+                            .fallbackToDestructiveMigration()
+                            .build();
                 }
             }
         }

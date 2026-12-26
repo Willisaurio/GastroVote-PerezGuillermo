@@ -34,8 +34,6 @@ import androidx.core.view.WindowInsetsCompat;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.switchmaterial.SwitchMaterial;
 
-import java.io.Serializable;
-
 
 public class ReviewActivity extends AppCompatActivity {
 
@@ -323,7 +321,7 @@ public class ReviewActivity extends AppCompatActivity {
         // completar bar
         bar.setDone(true);
         bar.setReview(result);
-        new Repo(this).updateBar(bar); // this works
+        new RepoBar(this).updateBar(bar); // this works
 
         goBack(bar);
     }

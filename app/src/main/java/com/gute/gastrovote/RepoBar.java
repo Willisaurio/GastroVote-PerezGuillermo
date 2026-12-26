@@ -5,26 +5,24 @@ import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
 
-import androidx.recyclerview.widget.SortedList;
-
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 
 
-public class Repo {
+public class RepoBar {
 
     private final BarDao dao;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();;
 
     private final Handler myHandler = new Handler(Looper.getMainLooper());
 
-    public Repo(Context c){
+    public RepoBar(Context c){
         dao = AppDB.getDBInstance(c).barDao();
     }
 
-    // TODO: Why Consumer and not Runnable?
+
     public void getBars(final Consumer<List<Bar>> callback){
         executor.execute(new Runnable() {
             @Override

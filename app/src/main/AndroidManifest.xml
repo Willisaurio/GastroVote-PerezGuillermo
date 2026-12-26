@@ -24,6 +24,7 @@
             </intent-filter>
         </activity>
         <activity android:name=".BarListActivity" android:exported="false" />
+        <activity android:name=".ReviewListActivity" android:exported="false" />
         <activity android:name=".BarInfoActivity" android:exported="false" />
         <activity android:name=".ReviewActivity" android:exported="false" />
         <activity android:name=".SettingsActivity" android:exported="false" />

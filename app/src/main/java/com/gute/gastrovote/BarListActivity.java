@@ -2,15 +2,9 @@ package com.gute.gastrovote;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.View;
-import android.widget.ImageView;
-import android.widget.LinearLayout;
-import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
-import androidx.activity.result.ActivityResult;
-import androidx.activity.result.ActivityResultCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
@@ -55,8 +49,8 @@ public class BarListActivity extends AppCompatActivity implements BarRecyclerAda
             }
         } else {
             bars = new HashMap<>();
-            Repo repo = new Repo(this);
-            repo.getBars(barList -> {
+            RepoBar repoBar = new RepoBar(this);
+            repoBar.getBars(barList -> {
                 bars.clear();
                 if (barList != null) {
                     for (Bar b : barList) {
@@ -150,8 +144,8 @@ public class BarListActivity extends AppCompatActivity implements BarRecyclerAda
     }
 
     public void refreshBars() {
-        Repo repo = new Repo(this);
-        repo.getBars(barList -> {
+        RepoBar repoBar = new RepoBar(this);
+        repoBar.getBars(barList -> {
             if (bars == null) {
                 bars = new HashMap<>();
             }

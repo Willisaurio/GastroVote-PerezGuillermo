@@ -40,7 +40,7 @@ public class MainActivity extends AppCompatActivity {
     private int totalBars;
     private ConnectivityManager.NetworkCallback networkCallback;
     private ActivityResultLauncher<Intent> launcher;
-    private Repo repo;
+    private RepoBar repoBar;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -58,10 +58,10 @@ public class MainActivity extends AppCompatActivity {
         this.totalBars = 0;
         // Fill database if Empty. Only executed first time
         if (!PreferencesHandler.isDBGenerated(this)) {
-            repo = new Repo(this);
+            repoBar = new RepoBar(this);
             HashMap<Integer, Bar> bars = Bar.getDefaultBars();
             for (Map.Entry<Integer, Bar> entry : bars.entrySet()) {
-                repo.insertBar(entry.getValue());
+                repoBar.insertBar(entry.getValue());
                 this.totalBars++;
             }
             PreferencesHandler.saveProgress(this, 0, this.totalBars);
