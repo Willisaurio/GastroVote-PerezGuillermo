@@ -6,17 +6,17 @@
         android:id="@+id/my_reviews_menu_opt"
         android:title="@string/my_reviews"
         app:showAsAction="never"
-        android:icon="@drawable/review_ic"/>
+        android:icon="@drawable/review_ic_32x32"/>
     <item
         android:id="@+id/favourites_menu_opt"
         android:title="@string/favourites"
         app:showAsAction="never"
-        android:icon="@drawable/favs_menu_ic"/>
+        android:icon="@drawable/favs_menu_ic_32x32"/>
     <item
         android:id="@+id/achievements_menu_opt"
         android:title="@string/achievements"
         app:showAsAction="never"
-        android:icon="@drawable/trophy_ic"/>
+        android:icon="@drawable/trophy_ic_32x32"/>
     <item
         android:id="@+id/settings_menu_opt"
         android:title="@string/settings"

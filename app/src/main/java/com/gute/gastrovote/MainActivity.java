@@ -66,7 +66,7 @@ public class MainActivity extends AppCompatActivity {
                     this.totalBars++;
                 }
                 RepoAchievement repoAchievement = new RepoAchievement(this);
-                // TODO read achievements from json file
+                // TODO read bars and chievements from json file
                 PreferencesHandler.saveProgress(this, 0, this.totalBars);
                 PreferencesHandler.generateDB(this);
             } else {
