@@ -409,7 +409,7 @@ public class ReviewActivity extends AppCompatActivity {
         );
 
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, NtfHelper.CHANNEL_ID)
-                .setSmallIcon(R.drawable.check_ic) // Usa un ícono vectorial válido
+                .setSmallIcon(R.drawable.check_ic)
                 .setContentTitle(getResources().getString(R.string.progress_ntf_title))
                 .setContentText(getResources().getString(R.string.progress_ntf_text, this.progress))
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
