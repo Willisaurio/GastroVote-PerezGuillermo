@@ -13,6 +13,9 @@ public interface BarDao {
     @Query("SELECT * FROM bar")
     List<Bar> getBars();
 
+    @Query("SELECT * FROM bar WHERE fav = 1")
+    List<Bar> getFavoriteBars();
+
     @Query("SELECT * FROM bar WHERE id = :id")
     Bar getBarById(int id);
 

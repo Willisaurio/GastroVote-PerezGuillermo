@@ -3,6 +3,21 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <item
+        android:id="@+id/my_reviews_menu_opt"
+        android:title="@string/my_reviews"
+        app:showAsAction="never"
+        android:icon="@drawable/review_ic"/>
+    <item
+        android:id="@+id/favourites_menu_opt"
+        android:title="@string/favourites"
+        app:showAsAction="never"
+        android:icon="@drawable/favs_menu_ic"/>
+    <item
+        android:id="@+id/achievements_menu_opt"
+        android:title="@string/achievements"
+        app:showAsAction="never"
+        android:icon="@drawable/trophy_ic"/>
+    <item
         android:id="@+id/settings_menu_opt"
         android:title="@string/settings"
         app:showAsAction="never"

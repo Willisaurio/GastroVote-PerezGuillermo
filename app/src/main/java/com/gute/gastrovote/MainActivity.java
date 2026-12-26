@@ -56,17 +56,24 @@ public class MainActivity extends AppCompatActivity {
         // Initialize params
         this.progress = 0;
         this.totalBars = 0;
-        // Fill database if Empty. Only executed first time
-        if (!PreferencesHandler.isDBGenerated(this)) {
-            repoBar = new RepoBar(this);
-            HashMap<Integer, Bar> bars = Bar.getDefaultBars();
-            for (Map.Entry<Integer, Bar> entry : bars.entrySet()) {
-                repoBar.insertBar(entry.getValue());
-                this.totalBars++;
+        repoBar = new RepoBar(this);
+        // Fill database if Empty. Only executed first time or after migration reset
+        repoBar.getBars(barList -> {
+            if (barList == null || barList.isEmpty()) {
+                HashMap<Integer, Bar> bars = Bar.getDefaultBars();
+                for (Map.Entry<Integer, Bar> entry : bars.entrySet()) {
+                    repoBar.insertBar(entry.getValue());
+                    this.totalBars++;
+                }
+                RepoAchievement repoAchievement = new RepoAchievement(this);
+                // TODO read achievements from json file
+                PreferencesHandler.saveProgress(this, 0, this.totalBars);
+                PreferencesHandler.generateDB(this);
+            } else {
+                this.totalBars = barList.size();
             }
-            PreferencesHandler.saveProgress(this, 0, this.totalBars);
-            PreferencesHandler.generateDB(this);
-        }
+            updateProgress();
+        });
 
         // --- --- declaration IntentLauncher --- --- //
         launcher = registerForActivityResult(
@@ -118,7 +125,16 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public boolean onMenuItemSelected(@NonNull MenuItem menuItem) {
                 int id = menuItem.getItemId();
-                if (id == R.id.settings_menu_opt) {
+                if (id == R.id.my_reviews_menu_opt) {
+                    gotoReviewList();
+                    return true;
+                } else if (id == R.id.favourites_menu_opt) {
+                    gotoFavourites();
+                    return true;
+                } else if (id == R.id.achievements_menu_opt) {
+                    gotoAchievements();
+                    return true;
+                } else if (id == R.id.settings_menu_opt) {
                     gotoSettings();
                     return true;
                 } else if (id == R.id.about_menu_opt) {
@@ -221,6 +237,18 @@ public class MainActivity extends AppCompatActivity {
 
         Intent intent = new Intent(this, BarListActivity.class);
         launcher.launch(intent);
+    }
+    public void gotoReviewList(){
+        Intent intent = new Intent(this, ReviewListActivity.class);
+        startActivity(intent);
+    }
+    public void gotoFavourites(){
+        Intent intent = new Intent(this, FavouritesActivity.class);
+        startActivity(intent);
+    }
+    public void gotoAchievements(){
+        Intent intent = new Intent(this, AchievementsActivity.class);
+        startActivity(intent);
     }
     public void updateProgress(){
         // update local variables

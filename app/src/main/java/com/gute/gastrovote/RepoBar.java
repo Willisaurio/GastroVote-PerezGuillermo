@@ -22,12 +22,27 @@ public class RepoBar {
         dao = AppDB.getDBInstance(c).barDao();
     }
 
-
+    // TODO: Why Consumer and not Runnable?
     public void getBars(final Consumer<List<Bar>> callback){
         executor.execute(new Runnable() {
             @Override
             public void run() {
                 final List<Bar> bars = dao.getBars();
+                myHandler.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        callback.accept(bars);
+                    }
+                });
+            }
+        });
+    }
+
+    public void getFavoriteBars(final Consumer<List<Bar>> callback){
+        executor.execute(new Runnable() {
+            @Override
+            public void run() {
+                final List<Bar> bars = dao.getFavoriteBars();
                 myHandler.post(new Runnable() {
                     @Override
                     public void run() {

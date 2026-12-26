@@ -81,5 +81,10 @@
     <string name="user_field_form">"Usuario: "</string>
     <string name="bt_apply">APLICAR</string>
     <string name="no_review">Sin Reseña</string>
+    <string name="my_reviews">Mis reseñas</string>
+    <string name="favourites">Favoritos</string>
+    <string name="achievements">Logros</string>
+    <string name="edit">Editar</string>
+    <string name="remove">Eliminar</string>
 
 </resources>
