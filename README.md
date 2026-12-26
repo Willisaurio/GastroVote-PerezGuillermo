@@ -15,4 +15,4 @@ Added multiple Activities/screens to segregate info and actions. Here's a naviga
 MainActivity -> BarListActivity -> BarInfoActivity -> ReviewActivity<br>
 |- SettingsActibity<br>
 |- AboutActivity<br>
-**as date of 05/15/26 notifications are not yet implemented**
+
