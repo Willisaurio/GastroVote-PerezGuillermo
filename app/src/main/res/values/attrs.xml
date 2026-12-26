@@ -9,5 +9,6 @@
         <attr name="toolbar_bg_color" format="color"/>
         <attr name="resumee_bg" format="color"/>
         <attr name="toolbar_back_ic" format="reference"/>
+        <attr name="edit_ic" format="reference"/>
     </declare-styleable>
 </resources>

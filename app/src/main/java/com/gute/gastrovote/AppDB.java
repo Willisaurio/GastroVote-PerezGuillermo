@@ -6,11 +6,12 @@ import androidx.room.Database;
 import androidx.room.Room;
 import androidx.room.RoomDatabase;
 
-@Database(entities = {Bar.class, Review.class}, version = 2)
+@Database(entities = {Bar.class, Review.class, Achievement.class}, version = 3)
 public abstract class AppDB extends RoomDatabase {
 
     public abstract BarDao barDao();
     public abstract ReviewDao reviewDao();
+    public abstract AchievementDao achievementDao();
 
     private static volatile AppDB INSTANCE;
 

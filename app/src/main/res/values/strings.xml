@@ -85,5 +85,10 @@
     <string name="user_field_form">"User: "</string>
     <string name="bt_apply">APPLY</string>
     <string name="no_review">No Review</string>
-    <string name="value_for_moeny_score" translatable="false">%1d/10</string><!-- %3 is app name -->
+    <string name="value_for_moeny_score" translatable="false">%1d/10</string>
+    <string name="my_reviews">My reviews</string>
+    <string name="favourites">Favourites</string>
+    <string name="achievements">Achievements</string>
+    <string name="edit">Edit</string>
+    <string name="remove">Remove</string><!-- %3 is app name -->
 </resources>
