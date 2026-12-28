@@ -38,6 +38,21 @@ public class RepoBar {
         });
     }
 
+    public void getBarById(final int barId, final Consumer<Bar> callback){
+        executor.execute(new Runnable() {
+            @Override
+            public void run() {
+                final Bar bar = dao.getBarById(barId);
+                myHandler.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        callback.accept(bar);
+                    }
+                });
+            }
+        });
+    }
+
     public void getFavoriteBars(final Consumer<List<Bar>> callback){
         executor.execute(new Runnable() {
             @Override

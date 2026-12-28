@@ -58,6 +58,7 @@ public class MainActivity extends AppCompatActivity {
         this.totalBars = 0;
         repoBar = new RepoBar(this);
         // Fill database if Empty. Only executed first time or after migration reset
+        // TODO read bars and chievements from json file
         repoBar.getBars(barList -> {
             if (barList == null || barList.isEmpty()) {
                 HashMap<Integer, Bar> bars = Bar.getDefaultBars();
@@ -66,7 +67,6 @@ public class MainActivity extends AppCompatActivity {
                     this.totalBars++;
                 }
                 RepoAchievement repoAchievement = new RepoAchievement(this);
-                // TODO read bars and chievements from json file
                 PreferencesHandler.saveProgress(this, 0, this.totalBars);
                 PreferencesHandler.generateDB(this);
             } else {

@@ -125,9 +125,7 @@ public class BarListActivity extends AppCompatActivity implements BarRecyclerAda
         }
     }
 */
-    public void inflateBarList(boolean useRecycler){
 
-    }
 
     public void inflateBarList(){
         if (bars == null) return;
@@ -161,10 +159,9 @@ public class BarListActivity extends AppCompatActivity implements BarRecyclerAda
     }
 
     public void gotoReview(int barId){
-        // Get clicked bar and send it to BarInfoActivity
+        // Get clicked bar and send it to BarInfoActivity TODO send bar id instead of bar object
         Intent intent = new Intent(this, BarInfoActivity.class);
-        intent.putExtra(Utils.BAR_KEY, bars.get(barId));
-        intent.putExtra(Utils.PROGRESS_KEY, countBars());
+        intent.putExtra(Utils.BAR_KEY, barId);
         launcher.launch(intent);
     }
     public void goBack(){

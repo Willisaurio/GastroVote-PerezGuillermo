@@ -47,16 +47,14 @@ public class BarInfoActivity extends AppCompatActivity {
             }
         });
 
-        // Capture Intent's bar and apply its values to UI displays
-        this.bar = null;
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            bar = getIntent().getSerializableExtra("bar", Bar.class);
-        } else {
-            //noinspection deprecation
-            bar = (Bar) getIntent().getSerializableExtra("bar");
-        }
+        // get bar ID from intent and get bar from database
+        int barId = getIntent().getIntExtra(Utils.BAR_KEY, 0);
+        RepoBar repoBar = new RepoBar(this);
+        repoBar.getBarById(barId, bar -> {
+            this.bar = bar;
+        });
         if (this.bar == null) {
+            Utils.sayShort(this, "BAR = NULL");
             finish();
             return;
         }
