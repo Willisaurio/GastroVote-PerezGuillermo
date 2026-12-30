@@ -33,6 +33,13 @@ public class RepoReview {
         });
     }
 
+    public void getReviewById(long id, final Consumer<Review> callback) {
+        executor.execute(() -> {
+            final Review review = dao.getReviewById(id);
+            myHandler.post(() -> callback.accept(review));
+        });
+    }
+
     public void insertReview(final Review review) {
         executor.execute(() -> dao.insertReview(review));
     }

@@ -1,5 +1,6 @@
 package com.gute.gastrovote;
 
+import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.text.SpannableString;
@@ -7,33 +8,37 @@ import android.text.style.ForegroundColorSpan;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.PopupMenu;
 import android.widget.RatingBar;
+import android.widget.Spinner;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 
 public class ReviewListActivity extends AppCompatActivity {
 
-    private List<Review> reviews;
+    private final List<Review> reviews = new ArrayList<>();
+    private final List<Bar> bars = new ArrayList<>();
     private RepoReview repoReview;
-    private final Map<Integer, String> barNames = new HashMap<>();
     public final String STATE_MAP = "review_list_state";
 
     @Override
@@ -48,17 +53,14 @@ public class ReviewListActivity extends AppCompatActivity {
         });
 
         repoReview = new RepoReview(this);
-        reviews = new ArrayList<>();
 
         if (savedInstanceState != null) {
             //noinspection deprecation,unchecked
-            reviews = (List<Review>) savedInstanceState.getSerializable(STATE_MAP);
-            if (reviews == null) {
-                reviews = new ArrayList<>();
+            List<Review> saved = (List<Review>) savedInstanceState.getSerializable(STATE_MAP);
+            if (saved != null) {
+                reviews.clear();
+                reviews.addAll(saved);
             }
-            inflateReviewList();
-        } else {
-            loadReviews();
         }
 
         Toolbar toolbar = findViewById(R.id.toolbar);
@@ -71,6 +73,41 @@ public class ReviewListActivity extends AppCompatActivity {
                 goBack();
             }
         });
+
+        Spinner spinFilter = findViewById(R.id.spinFilter);
+        if (spinFilter != null) {
+            spinFilter.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+                @Override
+                public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                    inflateReviewList();
+                }
+
+                @Override
+                public void onNothingSelected(AdapterView<?> parent) {}
+            });
+        }
+    } // END ON CREATE
+
+    public void fillSpinFilter() {
+        Spinner spinFilter = findViewById(R.id.spinFilter);
+        if (spinFilter != null && bars != null) {
+            int selectedPosition = spinFilter.getSelectedItemPosition();
+            List<String> barNames = new ArrayList<>();
+            barNames.add(getString(R.string.all_bars));
+            for (Bar bar : bars) {
+                barNames.add(bar.getBarName());
+            }
+            ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                    this,
+                    android.R.layout.simple_spinner_item,
+                    barNames
+            );
+            adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+            spinFilter.setAdapter(adapter);
+            if (selectedPosition >= 0 && selectedPosition < barNames.size()) {
+                spinFilter.setSelection(selectedPosition);
+            }
+        }
     }
 
     @Override
@@ -81,15 +118,18 @@ public class ReviewListActivity extends AppCompatActivity {
 
     public void loadReviews() {
         RepoBar repoBar = new RepoBar(this);
-        repoBar.getBarsWithReviews(barWithReviewsList -> {
-            reviews.clear();
-            barNames.clear();
-            if (barWithReviewsList != null) {
-                for (BarWithReviews bwr : barWithReviewsList) {
-                    if (bwr.bar != null) {
-                        String barName = bwr.bar.getBarName();
-                        barNames.put(bwr.bar.getId(), barName != null ? barName : "Bar #" + bwr.bar.getId());
-                        if (bwr.reviews != null) {
+        repoBar.getBars(barList -> {
+            bars.clear();
+            if (barList != null) {
+                bars.addAll(barList);
+            }
+            fillSpinFilter();
+
+            repoBar.getBarsWithReviews(barWithReviewsList -> {
+                reviews.clear();
+                if (barWithReviewsList != null) {
+                    for (BarWithReviews bwr : barWithReviewsList) {
+                        if (bwr.bar != null && bwr.reviews != null) {
                             for (Review review : bwr.reviews) {
                                 review.setBarId(bwr.bar.getId());
                                 reviews.add(review);
@@ -97,17 +137,18 @@ public class ReviewListActivity extends AppCompatActivity {
                         }
                     }
                 }
-            }
-            if (reviews.isEmpty()) {
-                repoReview.getReviews(reviewList -> {
-                    if (reviewList != null) {
-                        reviews.addAll(reviewList);
-                    }
+                if (reviews.isEmpty()) {
+                    repoReview.getReviews(reviewList -> {
+                        if (reviewList != null) {
+                            reviews.clear();
+                            reviews.addAll(reviewList);
+                        }
+                        inflateReviewList();
+                    });
+                } else {
                     inflateReviewList();
-                });
-            } else {
-                inflateReviewList();
-            }
+                }
+            });
         });
     }
 
@@ -116,9 +157,17 @@ public class ReviewListActivity extends AppCompatActivity {
         if (linearLayoutReviews == null || reviews == null) return;
         linearLayoutReviews.removeAllViews();
 
-        int position = 0;
+        Spinner spinFilter = findViewById(R.id.spinFilter);
+        int selectedPosition = (spinFilter != null) ? spinFilter.getSelectedItemPosition() : 0;
+        int filterBarId = -1;
+        if (selectedPosition > 0 && bars != null && (selectedPosition - 1) < bars.size()) {
+            filterBarId = bars.get(selectedPosition - 1).getId();
+        }
+
         for (Review review : reviews) {
-            final int currentPosition = position++;
+            if (filterBarId != -1 && review.getBarId() != filterBarId) {
+                continue;
+            }
 
             View cardView = getLayoutInflater().inflate(R.layout.review_list_card, linearLayoutReviews, false);
 
@@ -129,12 +178,13 @@ public class ReviewListActivity extends AppCompatActivity {
             RatingBar cardRatingBar = cardView.findViewById(R.id.cardRatingBar);
             ImageView ivMenu = cardView.findViewById(R.id.ivMenu);
 
-            if (tvTitle != null) {
-                String barName = barNames.get(review.getBarId());
-                if (barName == null || barName.isEmpty()) {
-                    barName = String.format(Locale.getDefault(), "Bar #%d", review.getBarId());
+            if (tvTitle != null && bars != null) {
+                for (Bar bar : bars) {
+                    if (bar.getId() == review.getBarId()) {
+                        tvTitle.setText(bar.getBarName());
+                        break;
+                    }
                 }
-                tvTitle.setText(barName);
             }
             if (tvDate != null) {
                 tvDate.setText(review.getDate() != null ? review.getDate() : "");
@@ -153,11 +203,12 @@ public class ReviewListActivity extends AppCompatActivity {
 
             if (ivMenu != null) {
                 ivMenu.setOnClickListener(v -> {
-                    PopupMenu popup = new PopupMenu(this, v);
-                    popup.inflate(R.menu.review_card_menu);
+                    PopupMenu cardMenu = new PopupMenu(this, v);
+
+                    cardMenu.inflate(R.menu.review_card_menu);
 
                     // Make Remove option red text
-                    Menu menu = popup.getMenu();
+                    Menu menu = cardMenu.getMenu();
                     MenuItem removeOpt = menu.findItem(R.id.action_remove);
                     if (removeOpt != null) {
                         SpannableString s = new SpannableString(removeOpt.getTitle());
@@ -165,20 +216,19 @@ public class ReviewListActivity extends AppCompatActivity {
                         removeOpt.setTitle(s);
                     }
 
-                    popup.setOnMenuItemClickListener(item -> {
+                    cardMenu.setOnMenuItemClickListener(item -> {
                         int itemId = item.getItemId();
                         if (itemId == R.id.action_edit) {
                             // Edit review action
+                            gotoReview( review.getId() );
                             return true;
                         } else if (itemId == R.id.action_remove) {
-                            repoReview.deleteReview(review);
-                            reviews.remove(currentPosition);
-                            inflateReviewList();
+                            confirmDeleteDialog(review);
                             return true;
                         }
                         return false;
                     });
-                    popup.show();
+                    cardMenu.show();
                 });
             }
 
@@ -188,6 +238,29 @@ public class ReviewListActivity extends AppCompatActivity {
 
             linearLayoutReviews.addView(cardView);
         }
+    }
+
+    private void confirmDeleteDialog(Review review) {
+        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(this, R.style.custom_alert_dialog);
+        builder.setMessage(getString(R.string.delete_review_confirm_dialog))
+                .setTitle(getString(R.string.delete_review_confirm_dialog_title));
+
+        builder.setPositiveButton(getString(R.string.remove), (dialog, id) -> {
+            repoReview.deleteReview(review);
+            reviews.remove(review);
+            inflateReviewList();
+        });
+
+        builder.setNegativeButton(getString(R.string.cancel_lwc), (dialog, id) -> dialog.dismiss());
+
+        AlertDialog dialog = builder.create();
+        dialog.show();
+    }
+
+    public void gotoReview(long reviewId) {
+        Intent intent = new Intent(this, ReviewActivity.class);
+        intent.putExtra(Utils.REVIEW_KEY, reviewId);
+        startActivity(intent);
     }
 
     @Override

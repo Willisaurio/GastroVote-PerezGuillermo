@@ -18,13 +18,15 @@ public class Review implements Serializable {
     private double finalCost;
     private float rating;
     private byte valueForMoney;
-    private String tags;
+    // tag order is: vegetarian, gluten-free, spicy
+    private boolean[] tags;
     private boolean liked;
+    private boolean discount;
     private String comment;
 
     public Review() {}
 
-    public Review(int barID, String date, String size, double finalCost, float rating, byte valueForMoney, String tags, boolean liked, String comment) {
+    public Review(int barID, String date, String size, double finalCost, float rating, byte valueForMoney, boolean[] tags, boolean liked, boolean discount, String comment) {
         this.barId = barID;
         this.date = date;
         this.size = size;
@@ -33,6 +35,7 @@ public class Review implements Serializable {
         this.valueForMoney = valueForMoney;
         this.tags = tags;
         this.liked = liked;
+        this.discount = discount;
         this.comment = comment;
     }
 
@@ -92,10 +95,10 @@ public class Review implements Serializable {
         this.valueForMoney = valueForMoney;
     }
 
-    public String getTags() {
+    public boolean[] getTags() {
         return tags;
     }
-    public void setTags(String tags) {
+    public void setTags(boolean[] tags) {
         this.tags = tags;
     }
 
@@ -111,5 +114,12 @@ public class Review implements Serializable {
     }
     public void setComment(String comment) {
         this.comment = comment;
+    }
+
+    public boolean isDiscount() {
+        return discount;
+    }
+    public void setDiscount(boolean discount) {
+        this.discount = discount;
     }
 }

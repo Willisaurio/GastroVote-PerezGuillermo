@@ -12,7 +12,23 @@ public class Utils {
     public static final String BAR_NUMBER_KEY = "bar_number";
     public static final String BAR_KEY = "bar";
     public static final String REVIEW_KEY = "review";
-    public static final String MADE_REVIEW_KEY = "rev_made";
+    public static final int ACH_ID_FIRST_REVIEW = 0;
+    public static final int ACH_ID_REVIEW_3_BARS = 1;
+    public static final int ACH_ID_3_FAV_BARS = 2;
+    public static final int ACH_ID_ROUTE_COMPLETED = 3;
+    public static final int ACH_ID_REGULAR_CLIENT = 4;
+    public static final int ACH_ID_RESEARCHER = 5;
+
+
+
+
+
+
+
+
+
+
+
 
     public static void sayLong(Context c, String s){
         Toast.makeText(c, s, Toast.LENGTH_LONG).show();

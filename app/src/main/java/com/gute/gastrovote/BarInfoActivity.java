@@ -49,15 +49,12 @@ public class BarInfoActivity extends AppCompatActivity {
 
         // get bar ID from intent and get bar from database
         int barId = getIntent().getIntExtra(Utils.BAR_KEY, 0);
-        RepoBar repoBar = new RepoBar(this);
-        repoBar.getBarById(barId, bar -> {
+        // PLACEHOLDER BAR While DB loads the actual bar. THIS ACTUALLY WORKS, AND CRASHES IF REMOVED
+        this.bar = new Bar(0,"", "", "", 0.0, false, 0.0f, "", "", "");
+        new RepoBar(this).getBarById(barId, bar -> {
             this.bar = bar;
+            updateBarCardUi();
         });
-        if (this.bar == null) {
-            Utils.sayShort(this, "BAR = NULL");
-            finish();
-            return;
-        }
         this.progress = getIntent().getIntExtra(Utils.PROGRESS_KEY, 0);
         // Apply bar values to UI displays
         updateBarCardUi();
@@ -89,33 +86,6 @@ public class BarInfoActivity extends AppCompatActivity {
         findViewById(R.id.btReview).setOnClickListener(v -> gotoReview());
         findViewById(R.id.ivFavorite).setOnClickListener(v -> swFav());
 
-        // ACTION LISTENERS
-        Button btCall = findViewById(R.id.btCall), btWeb = findViewById(R.id.btWeb), btGeo = findViewById(R.id.btGeo), btShare = findViewById(R.id.btShare);
-
-        if (!this.bar.getTelf().isEmpty()){
-            btCall.setOnClickListener(BarInfoActivity.this::actionDial);
-        } else {
-            btCall.setOnClickListener(v -> Utils.sayShort(this,getResources().getString(R.string.not_available)));
-        }
-        // check internet to enable or disable web button
-        if (!Utils.isOnline(this)) {
-            // disable btWeb if not online
-            btWeb.setEnabled(false);
-        } else if (this.bar.getWeb().isEmpty()) {
-            btWeb.setOnClickListener(v -> Utils.sayShort(this,getResources().getString(R.string.not_available)));
-        } else{
-                btWeb.setOnClickListener(BarInfoActivity.this::actionWeb);
-        }
-
-        if (!this.bar.getGeo().isEmpty()) {
-            btGeo.setOnClickListener(BarInfoActivity.this::actionGeo);
-        } else {
-            btGeo.setOnClickListener(v -> Utils.sayShort(this,getResources().getString(R.string.not_available)));
-        }
-        btShare.setOnClickListener(BarInfoActivity.this::actionShare);
-
-
-
     } // END ON CREATE
 
 
@@ -135,8 +105,7 @@ public class BarInfoActivity extends AppCompatActivity {
     // Goto review
     public void gotoReview(){
         Intent intent = new Intent(this, ReviewActivity.class);
-        intent.putExtra(Utils.BAR_KEY, bar);
-        intent.putExtra(Utils.PROGRESS_KEY, progress);
+        intent.putExtra(Utils.BAR_KEY, bar.getId());
         launcher.launch(intent);
     }
 
@@ -148,6 +117,9 @@ public class BarInfoActivity extends AppCompatActivity {
                     tvBarPhone = findViewById(R.id.tvBarPhone), tvReview = findViewById(R.id.tvReview);
             ImageView ivFavorite = findViewById(R.id.ivFavorite), ivDone = findViewById(R.id.ivDone);
             RatingBar cardRatingBar = findViewById(R.id.cardRatingBar);
+            Button btCall = findViewById(R.id.btCall), btWeb = findViewById(R.id.btWeb),
+                    btGeo = findViewById(R.id.btGeo), btShare = findViewById(R.id.btShare);
+
             if (tvTitle != null) {
                 tvTitle.setText(bar.getTapaName());
             }
@@ -179,12 +151,43 @@ public class BarInfoActivity extends AppCompatActivity {
                     tvReview.setText(R.string.no_review);
                 }
             }
+
+            if (btCall != null) {
+                boolean hasTelf = bar.getTelf() != null && !bar.getTelf().isBlank();
+                btCall.setEnabled(hasTelf);
+                if (hasTelf) {
+                    btCall.setOnClickListener(BarInfoActivity.this::actionDial);
+                }
+            }
+            if (btWeb != null) {
+                boolean hasWeb = Utils.isOnline(this) && bar.getWeb() != null && !bar.getWeb().isBlank();
+                btWeb.setEnabled(hasWeb);
+                if (hasWeb) {
+                    btWeb.setOnClickListener(BarInfoActivity.this::actionWeb);
+                }
+            }
+            if (btGeo != null) {
+                boolean hasGeo = bar.getGeo() != null && !bar.getGeo().isBlank();
+                btGeo.setEnabled(hasGeo);
+                if (hasGeo) {
+                    btGeo.setOnClickListener(BarInfoActivity.this::actionGeo);
+                }
+            }
+            if (btShare != null) {
+                btShare.setOnClickListener(BarInfoActivity.this::actionShare);
+            }
         }
     }
     public void swFav(){
         bar.setFav(!bar.isFav());
         updateBarCardUi();
-        new RepoBar(this).updateBar(bar);
+        RepoBar repoBar = new RepoBar(this);
+        repoBar.updateBar(bar);
+        // achievements
+        RepoAchievement repoAch = new RepoAchievement(this);
+        repoBar.getFavoriteBars(listaBars -> {
+            if (listaBars.size() >= 3) repoAch.completeAchievement(Utils.ACH_ID_3_FAV_BARS);
+        });
     }
 
     // --- explicit intents' gotos --- //
@@ -194,6 +197,7 @@ public class BarInfoActivity extends AppCompatActivity {
         startActivity(intent);
     }
     public void actionWeb(View v){
+        new RepoAchievement(this).completeAchievement(Utils.ACH_ID_RESEARCHER);
         Intent intent = new Intent(Intent.ACTION_VIEW);
         intent.setData(bar.getWebUri());
         startActivity(intent);

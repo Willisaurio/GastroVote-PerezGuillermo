@@ -29,6 +29,7 @@ import androidx.core.view.WindowInsetsCompat;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 
 
 public class MainActivity extends AppCompatActivity {
@@ -57,24 +58,23 @@ public class MainActivity extends AppCompatActivity {
         this.progress = 0;
         this.totalBars = 0;
         repoBar = new RepoBar(this);
-        // Fill database if Empty. Only executed first time or after migration reset
-        // TODO read bars and chievements from json file
-        repoBar.getBars(barList -> {
-            if (barList == null || barList.isEmpty()) {
-                HashMap<Integer, Bar> bars = Bar.getDefaultBars();
-                for (Map.Entry<Integer, Bar> entry : bars.entrySet()) {
-                    repoBar.insertBar(entry.getValue());
-                    this.totalBars++;
-                }
-                RepoAchievement repoAchievement = new RepoAchievement(this);
-                PreferencesHandler.saveProgress(this, 0, this.totalBars);
-                PreferencesHandler.generateDB(this);
-            } else {
-                this.totalBars = barList.size();
+        // Fill database if Empty. Executed if the database contains no bars (e.g. initial launch or after migration reset)
+        repoBar.getBarCount(count -> {
+            if (count == 0) {
+                repoBar.getDefaultBars(this, bars -> {
+                    for (Bar bar : bars) {
+                        repoBar.insertBar(bar);
+                    }
+                    RepoAchievement repoAchievement = new RepoAchievement(this);
+                    repoAchievement.getDefaultAchievements(this, achievements -> {
+                        for (Achievement achievement : achievements) {
+                            repoAchievement.insertAchievement(achievement);
+                        }
+                        updateProgress();
+                    });
+                });
             }
-            updateProgress();
         });
-
         // --- --- declaration IntentLauncher --- --- //
         launcher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(), new ActivityResultCallback<ActivityResult>() {
@@ -85,7 +85,6 @@ public class MainActivity extends AppCompatActivity {
                                 MainActivity.this.progress = resultado.getData().getIntExtra(Utils.PROGRESS_KEY, 0);
                                 MainActivity.this.totalBars = resultado.getData().getIntExtra(Utils.BAR_NUMBER_KEY, 0);
                                 PreferencesHandler.saveProgress(MainActivity.this, progress, totalBars);
-                                updateProgress();
                             }
                             updateUsername();
                         }
@@ -93,13 +92,6 @@ public class MainActivity extends AppCompatActivity {
                 }); // END LAUNCHER
 
         updateInternetConnectionStatus();
-
-        // Restore saved values if existing
-        if (savedInstanceState != null) {
-            progress = savedInstanceState.getInt(Utils.PROGRESS_KEY);
-            totalBars = savedInstanceState.getInt(Utils.BAR_NUMBER_KEY);
-        }
-        updateProgress();
 
 
         // --- --- declaration of actionListeners --- --- //
@@ -155,23 +147,9 @@ public class MainActivity extends AppCompatActivity {
         if (savedInstanceState != null) {
             progress = savedInstanceState.getInt(Utils.PROGRESS_KEY);
             totalBars = savedInstanceState.getInt(Utils.BAR_NUMBER_KEY);
-            updateProgress();
         }
 
         updateUsername();
-
-
-
-
-
-
-
-
-
-
-
-
-
     } // END OF onCreate
 
     public void updateUsername(){// Set the text of the greeting to Hello + username with placeholders
@@ -183,7 +161,6 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onStart() {
         super.onStart();
-        updateProgress();
         updateInternetConnectionStatus();
         registerNetworkCallback();
     }
@@ -251,15 +228,26 @@ public class MainActivity extends AppCompatActivity {
         startActivity(intent);
     }
     public void updateProgress(){
-        // update local variables
-        this.progress = PreferencesHandler.getProgress(this);
-        this.totalBars = PreferencesHandler.getTotalBars(this);
-        // update views
-        ProgressBar p = findViewById(R.id.progressBar);
-        p.setMax(this.totalBars);
-        p.setProgress(this.progress);
-        TextView tv = findViewById(R.id.tvProgress);
-        tv.setText(getString(R.string.progress_message,this.progress, this.totalBars));
+        // get done bars count from DB asynchronously
+        repoBar.getDoneBarsCount(doneBarsCount -> {
+            progress = doneBarsCount;
+            repoBar.getBarCount(barCount -> {
+                totalBars = barCount;
+                PreferencesHandler.saveProgress(this, progress, totalBars);
+
+                // update views on main thread after retrieving count from DB
+                ProgressBar p = findViewById(R.id.progressBar);
+                if (p != null) {
+                    p.setMax(this.totalBars);
+                    p.setProgress(this.progress);
+                }
+                TextView tv = findViewById(R.id.tvProgress);
+                if (tv != null) {
+                    tv.setText(getString(R.string.progress_message, this.progress, this.totalBars));
+                }
+                PreferencesHandler.saveProgress(this, progress, totalBars);
+            });
+        });
     }
 
 

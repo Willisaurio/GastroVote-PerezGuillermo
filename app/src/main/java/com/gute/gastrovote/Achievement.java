@@ -9,16 +9,16 @@ import java.io.Serializable;
 public class Achievement implements Serializable {
     @PrimaryKey
     private int id;
-    private String name, description;
+    private String name, desc;
     private boolean completed;
     private String date;
 
     public Achievement() {}
 
-    public Achievement(int id, String name, String description, boolean completed, String date){
+    public Achievement(int id, String name, String desc, boolean completed, String date){
         this.id = id;
         this.name = name;
-        this.description = description;
+        this.desc = desc;
         this.completed = completed;
         this.date = date;
     }
@@ -37,11 +37,11 @@ public class Achievement implements Serializable {
         this.name = name;
     }
 
-    public String getDescription() {
-        return description;
+    public String getDesc() {
+        return desc;
     }
-    public void setDescription(String description) {
-        this.description = description;
+    public void setDesc(String desc) {
+        this.desc = desc;
     }
 
     public boolean isCompleted() {

@@ -87,5 +87,13 @@
     <string name="edit">Editar</string>
     <string name="remove">Eliminar</string>
     <string name="size_small">Pequeña</string>
+    <string name="all_bars">Todos los bares</string>
+    <string name="not_completed">Sin completar</string>
+    <string name="delete_review_confirm_dialog">¿Estás seguro de que quieres eliminar esta reseña?</string>
+    <string name="delete_review_confirm_dialog_title">Eliminar reseña</string>
+    <string name="recordatory_ntf_title">No te rindas!</string>
+    <string name="recordatory_ntf_text">Has completado %1d de %2d bares. Sigue así!</string>
+    <string name="achievement_ntf_title">Has conseguido un logro!</string>
+    <string name="achievement_ntf_text">Has obtenido: %1s.</string>
 
 </resources>

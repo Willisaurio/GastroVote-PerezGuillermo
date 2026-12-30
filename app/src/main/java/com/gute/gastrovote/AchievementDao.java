@@ -14,9 +14,16 @@ public interface AchievementDao {
     @Query("SELECT * FROM achievement")
     List<Achievement> getAchievements();
 
+    @Query("SELECT * FROM achievement WHERE id = :id")
+    Achievement getAchievementById(int id);
+
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     void insertAchievement(Achievement achievement);
 
     @Update
     void updateAchievement(Achievement achievement);
+
+    @Query("UPDATE achievement SET completed = 1, date = :date WHERE id = :id")
+    void completeAchievement(int id, String date);
 }

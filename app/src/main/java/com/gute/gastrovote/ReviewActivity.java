@@ -1,6 +1,7 @@
 package com.gute.gastrovote;
 
 import android.Manifest;
+import android.annotation.SuppressLint;
 import android.app.PendingIntent;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -41,7 +42,9 @@ public class ReviewActivity extends AppCompatActivity {
 
 
     private int progress;
+    private int totalBars;
     private Bar bar;
+    private Review review;
 
 
 
@@ -77,39 +80,47 @@ public class ReviewActivity extends AppCompatActivity {
             finish();
             return;
         }
+
+        // catch bar id and load from db
+        int barID = getIntent().getIntExtra(Utils.BAR_KEY, -33);
+        if (barID != -33) {
+            new RepoBar(this).getBarById(barID, loadedBar -> {
+                this.bar = loadedBar;
+                updateUI();
+            });
+        } else {
+            long reviewID = getIntent().getLongExtra(Utils.REVIEW_KEY, -33L);
+            if (reviewID == -33L) {
+                reviewID = getIntent().getIntExtra(Utils.REVIEW_KEY, -33);
+            }
+            if (reviewID != -33L) {
+                new RepoReview(this).getReviewById(reviewID, review -> {
+                    if (review != null) {
+                        this.review = review;
+                        new RepoBar(this).getBarById(review.getBarID(), loadedBar -> {
+                            this.bar = loadedBar;
+                            updateUI();
+                        });
+                    } else {
+                        finish();
+                    }
+                });
+            } else {
+                finish();
+                return;
+            }
+        }
+
         // catch bar number for later notification
-        this.progress = datos.getInt(Utils.PROGRESS_KEY, 0);
+        this.progress = PreferencesHandler.getProgress(this);
+        this.totalBars = PreferencesHandler.getTotalBars(this);
 
-        // catch bar for data showing
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            this.bar = datos.getSerializable(Utils.BAR_KEY, Bar.class);
-        } else {
-            //noinspection deprecation
-            this.bar = (Bar) datos.getSerializable(Utils.BAR_KEY);
-        }
 
-        // set data to UI
-        if (this.bar == null) {
-            setResult(RESULT_CANCELED);
-            Utils.sayLong(this, "ERROR: NULL BAR");
-            finish();
-            return;
-        }
-        TextView tvTapaNameHeader = findViewById(R.id.tvTapaNameHeader),
-                tvBarNameHeader = findViewById(R.id.tvBarNameHeader),
-                tvResumen = findViewById(R.id.tvResumen);
-        tvTapaNameHeader.setText(bar.getTapaName());
-        tvBarNameHeader.setText(bar.getBarName());
-        if (bar.getReview() != null && !bar.getReview().isEmpty()) {
-            tvResumen.setText(bar.getReview());
-        } else {
-            tvResumen.setText(R.string.no_review);
-        }
 
 
         // ActionListeners
         findViewById(R.id.clearBtn).setOnClickListener(v -> confirmClearingDialog());
-        findViewById(R.id.btnPublish).setOnClickListener(v -> calcular());
+        findViewById(R.id.btnPublish).setOnClickListener(v -> calcReview());
         findViewById(R.id.swMeGusta).setOnClickListener(v -> updateLikeTextView());
         findViewById(R.id.cbEstudiante).setOnClickListener(this::checkStudentId);
         // ActionListeners/dynamic UI elements
@@ -131,11 +142,69 @@ public class ReviewActivity extends AppCompatActivity {
         // Notifications channel
         NtfHelper.createNotificationChannel(this);
 
-        // TODO Fix form functions
 
 
     } // END ON CREATE
+    public void updateUI(){
+        if (bar == null) return;
+        TextView tvTapaNameHeader = findViewById(R.id.tvTapaNameHeader),
+                tvBarNameHeader = findViewById(R.id.tvBarNameHeader),
+                tvResumen = findViewById(R.id.tvResumen);
+        tvTapaNameHeader.setText(bar.getTapaName());
+        tvBarNameHeader.setText(bar.getBarName());
+        if (bar.getReview() != null && !bar.getReview().isEmpty()) {
+            tvResumen.setText(bar.getReview());
+        } else {
+            tvResumen.setText(R.string.no_review);
+        }
 
+        if (this.review != null) {
+            // RatingBar & tvRating
+            RatingBar ratingBar = findViewById(R.id.ratingBar);
+            ratingBar.setRating(review.getRating());
+            updateRatingTv(review.getRating());
+
+            // SeekBar & tvScore
+            SeekBar seekBar = findViewById(R.id.seekBar);
+            seekBar.setProgress(review.getValueForMoney());
+            updateValueForMoneyTv(seekBar, review.getValueForMoney(), false);
+
+            // Size RadioGroup
+            String size = review.getSize();
+            if (size != null) {
+                if (size.equalsIgnoreCase(getString(R.string.size_half_2)) || size.equalsIgnoreCase(getString(R.string.size_half)) || size.equalsIgnoreCase("Media ración") || size.equalsIgnoreCase("Media") || size.equalsIgnoreCase("Half") || size.equalsIgnoreCase("Half a Ration")) {
+                    ((RadioButton) findViewById(R.id.sizeRb2)).setChecked(true);
+                } else if (size.equalsIgnoreCase(getString(R.string.size_ration)) || size.equalsIgnoreCase("Ración") || size.equalsIgnoreCase("Ration")) {
+                    ((RadioButton) findViewById(R.id.sizeRb3)).setChecked(true);
+                } else {
+                    ((RadioButton) findViewById(R.id.sizeRb1)).setChecked(true);
+                }
+            }
+
+            // Tag CheckBoxes: [0] vegetarian, [1] gluten-free, [2] spicy
+            boolean[] tags = review.getTags();
+            if (tags != null) {
+                if (tags.length > 0) ((CheckBox) findViewById(R.id.cbVegan)).setChecked(tags[0]);
+                if (tags.length > 1) ((CheckBox) findViewById(R.id.cbGlutenFree)).setChecked(tags[1]);
+                if (tags.length > 2) ((CheckBox) findViewById(R.id.cbSpicy)).setChecked(tags[2]);
+            }
+
+            // Switch (Like) & tvMeGusta
+            SwitchMaterial swMeGusta = findViewById(R.id.swMeGusta);
+            swMeGusta.setChecked(review.isLiked());
+            updateLikeTextView();
+
+            // cbEstudiante
+            CheckBox cbEstudiante = findViewById(R.id.cbEstudiante);
+            cbEstudiante.setChecked(review.isDiscount());
+
+            // Comment EditText
+            EditText etComment = findViewById(R.id.editTextTextMultiLine);
+            if (review.getComment() != null) {
+                etComment.setText(review.getComment());
+            }
+        }
+    }
     // Inherited methods from MainActivity (v1)
     private void confirmClearingDialog() {
         // 1. Instantiate an AlertDialog.Builder with its constructor
@@ -208,7 +277,8 @@ public class ReviewActivity extends AppCompatActivity {
         }
     }
 
-    public void calcular(){
+    @SuppressLint("DefaultLocale")
+    public void calcReview(){
         RatingBar rb = findViewById(R.id.ratingBar); // calificacion
         if (rb.getRating() == 0) {Utils.sayLong(this, getResources().getString(R.string.not_rated_2));return;} // check if rating is greater than 0
         CheckBox ch = findViewById(R.id.cbEstudiante), cbVegan = findViewById(R.id.cbVegan), cbGlutenFree = findViewById(R.id.cbGlutenFree), cbSpicy = findViewById(R.id.cbSpicy); // checkBox estudiante
@@ -289,7 +359,7 @@ public class ReviewActivity extends AppCompatActivity {
         }
         result += tags;
         result += getResources().getString(R.string.value_for_money)+": "+sb.getProgress()+"/10 - "+getResources().getString(R.string.like)+": "+bool+"\n" +
-                getResources().getString(R.string.res_price)+bar.getPrecio()+" x "+multi+" = "+price+" €\n";
+                getResources().getString(R.string.res_price)+bar.getPrecio()+" x "+multi+" = "+String.format("%.2f", price)+" €\n";
         if (stDisc) {
             result += getResources().getString(R.string.res_disc)+"-"+((double) Math.round(price*10)/100.0)+" €\n";
             // aplicar descuento
@@ -307,34 +377,49 @@ public class ReviewActivity extends AppCompatActivity {
         }
 
 
-        if(ch.isChecked()){
-            Toast.makeText(this, R.string.calculated, Toast.LENGTH_LONG).show();
-        } else {
-            Toast.makeText(this, R.string.not_discount, Toast.LENGTH_LONG).show();
-        }
-
-
         // check if bar was already done
-        if (!bar.isDone()){
+        RepoAchievement repoAch = new RepoAchievement(this);
+        if (!bar.isDone()) {
             this.progress++;
+            Utils.sayShort(this, "CH1: P="+this.progress);
             PreferencesHandler.saveProgress(this, this.progress);
-        }
+            // achievements
+            repoAch.completeAchievement(Utils.ACH_ID_FIRST_REVIEW);
+            if (this.progress >= 3) repoAch.completeAchievement(Utils.ACH_ID_REVIEW_3_BARS);
+            if (this.progress >= this.totalBars) repoAch.completeAchievement(Utils.ACH_ID_ROUTE_COMPLETED);
+        } else repoAch.completeAchievement(Utils.ACH_ID_REGULAR_CLIENT);
+
 
         // completar bar
         bar.setDone(true);
         bar.setReview(result);
         new RepoBar(this).updateBar(bar); // this works
 
-        // create a review and insert it into de DB
-        new RepoReview(this).insertReview(new Review(bar.getId(),
-                Utils.formatDateSQLtoEU(new Date(System.currentTimeMillis()).toString()),
-                size,
-                price,
-                rb.getRating(),
-                (byte) sb.getProgress(),
-                tags,
-                sw.isChecked(),
-                comment));
+        // create or update review in the DB
+        if (this.review != null) {
+            this.review.setDate(Utils.formatDateSQLtoEU(new Date(System.currentTimeMillis()).toString()));
+            this.review.setSize(size);
+            this.review.setFinalCost(price);
+            this.review.setRating(rb.getRating());
+            this.review.setValueForMoney((byte) sb.getProgress());
+            this.review.setTags(new boolean[]{vegan, glutenFree, spicy});
+            this.review.setLiked(sw.isChecked());
+            this.review.setDiscount(stDisc);
+            this.review.setComment(comment);
+            new RepoReview(this).updateReview(this.review);
+        } else {
+            // create a review and insert it into de DB
+            new RepoReview(this).insertReview(new Review(bar.getId(),
+                    Utils.formatDateSQLtoEU(new Date(System.currentTimeMillis()).toString()),
+                    size,
+                    price,
+                    rb.getRating(),
+                    (byte) sb.getProgress(),
+                    new boolean[]{vegan, glutenFree, spicy},
+                    sw.isChecked(),
+                    stDisc,
+                    comment));
+        }
 
         goBack(bar);
     }
@@ -433,4 +518,5 @@ public class ReviewActivity extends AppCompatActivity {
             NotificationManagerCompat.from(this).notify(NtfHelper.NOTIFICATION_ID, builder.build());
         }
     }
+
 }

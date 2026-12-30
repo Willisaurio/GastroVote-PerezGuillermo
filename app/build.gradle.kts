@@ -32,6 +32,9 @@ android {
 }
 
 dependencies {
+    val workVersion = "2.12.0"
+    //noinspection UseTomlInstead
+    implementation("androidx.work:work-runtime:$workVersion")
     val roomVersion = "2.8.5"
     //noinspection UseTomlInstead
     implementation("androidx.room:room-runtime:$roomVersion")

@@ -17,6 +17,14 @@
         app:title="@string/my_reviews"
         app:navigationIcon="?attr/toolbar_back_ic"/>
 
+    <Spinner
+        android:id="@+id/spinFilter"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="10dp"
+        android:layout_margin="20dp"
+        />
+
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"

@@ -21,6 +21,10 @@ public interface BarDao {
     @Query("SELECT * FROM bar WHERE id = :id")
     Bar getBarById(int id);
 
+    @Query("SELECT barName FROM bar")
+    List<String> getBarNames();
+
+
     @Query("SELECT COUNT(*) FROM bar")
     int getBarNumber();
 

@@ -5,8 +5,10 @@ import android.content.Context;
 import androidx.room.Database;
 import androidx.room.Room;
 import androidx.room.RoomDatabase;
+import androidx.room.TypeConverters;
 
-@Database(entities = {Bar.class, Review.class, Achievement.class}, version = 4)
+@Database(entities = {Bar.class, Review.class, Achievement.class}, version = 6) // change log 5: added studient discount
+@TypeConverters({Converters.class})
 public abstract class AppDB extends RoomDatabase {
 
     public abstract BarDao barDao();

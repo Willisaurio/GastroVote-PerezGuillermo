@@ -1,0 +1,44 @@
+[
+    {
+        "id": 0,
+        "name": "Primer bocado",
+        "desc": "Publica tu primera reseña",
+        "completed": false,
+        "date": null
+    },
+    {
+        "id": 1,
+        "name": "Crítico gastronómico",
+        "desc": "Reseña 3 bares distintos",
+        "completed": false,
+        "date": null
+    },
+    {
+        "id": 2,
+        "name": "Corazón tapero",
+        "desc": "Marca 3 bares como favoritos",
+        "completed": false,
+        "date": null
+    },
+    {
+        "id": 3,
+        "name": "Ruta completada",
+        "desc": "Reseña todos los bares",
+        "completed": false,
+        "date": null
+    },
+    {
+        "id": 4,
+        "name": "Cliente habitual",
+        "desc": "Reseña 2 veces el mismo bar",
+        "completed": false,
+        "date": null
+    },
+    {
+        "id": 5,
+        "name": "Investigador",
+        "desc": "Abre la página web de un bar",
+        "completed": false,
+        "date": null
+    }
+]
